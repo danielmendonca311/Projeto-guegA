@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel de Decisão de Licitação — Protótipo</title>
+<title>Painel de Decisão de Licitação — Consultoria e Supervisão</title>
 <style>
 :root{
   --bg:#f5f6f8;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#e3e6eb;--acc:#1f5eff;
@@ -68,8 +68,8 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transf
 </head>
 <body>
 <header>
-  <h1>Painel de Decisão de Licitação</h1>
-  <p>Uma ficha, 7 perguntas, uma recomendação: disputar, disputar com condições ou não disputar.</p>
+  <h1>Painel de Decisão de Licitação — Consultoria e Supervisão</h1>
+  <p>Projetos, supervisão e gerenciamento de obras. Uma ficha, 7 perguntas, uma recomendação.</p>
   <div class="note">Protótipo. Os valores já preenchidos são <b>fictícios</b>, só para demonstrar. A probabilidade de vitória usa uma regra heurística. Ela precisa ser calibrada com o histórico real da empresa antes de apoiar decisões.</div>
 </header>
 
@@ -79,11 +79,13 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transf
 <section class="card">
   <h2>Dados do edital</h2>
   <div class="grid">
-    <label>Edital / objeto<input id="nome" type="text" value="Recuperação rodoviária — lote 2 (exemplo)"></label>
+    <label>Edital / objeto<input id="nome" type="text" value="Supervisão de obras rodoviárias (exemplo)"></label>
     <label>Órgão<input id="orgao" type="text" value="Órgão estadual (exemplo)"></label>
-    <label>Valor de referência (R$)<input id="valor" type="number" value="45000000" step="100000"></label>
+    <label>Valor de referência (R$)<input id="valor" type="number" value="12000000" step="100000"></label>
     <label>Duração do contrato (meses)<input id="meses" type="number" value="24"></label>
-    <label>Custo da proposta (R$)<input id="cproposta" type="number" value="60000" step="1000"></label>
+    <label>Custo de elaborar a proposta (R$)<input id="cproposta" type="number" value="35000" step="1000"></label>
+    <label>Critério de julgamento
+      <select id="crit"><option value="0">Menor preço</option><option value="0.7" selected>Técnica e preço (70/30)</option><option value="0.6">Técnica e preço (60/40)</option></select></label>
   </div>
 </section>
 
@@ -92,26 +94,35 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transf
   <div class="grid">
     <label>Taxa histórica de vitória (%)<input id="base" type="number" value="22.8" step="0.1"></label>
     <label>Nº de concorrentes (se a lista do bloco 3 estiver vazia)<input id="ncomp" type="number" value="6"></label>
-    <label>Aderência técnica ao edital (0–100)<input id="ader" type="number" value="75"></label>
+    <label>Aderência do escopo e do acervo ao edital (0–100)<input id="ader" type="number" value="75"></label>
+    <label>Nota técnica esperada nossa (0–100)<input id="nota" type="number" value="90"></label>
+    <label>Nota técnica mediana dos concorrentes (0–100)<input id="notamed" type="number" value="88"></label>
     <label>Desconto mediano dos vencedores (%)<input id="descmed" type="number" value="15" step="0.5"></label>
     <label>Relacionamento com o órgão
       <select id="rel"><option value="-0.25">Baixo</option><option value="0" selected>Médio</option><option value="0.3">Alto</option></select></label>
     <label>Experiência na região
       <select id="reg"><option value="-0.2">Nenhuma</option><option value="0" selected>Alguma</option><option value="0.25">Forte (ex.: Nordeste)</option></select></label>
   </div>
-  <p class="hint">Heurística: parte da taxa histórica e ajusta por concorrência, aderência, desconto, relacionamento e região.</p>
+  <p class="hint">Heurística: parte da taxa histórica e ajusta por concorrência, aderência, relacionamento e região. O desconto pesa pelo peso do preço, e a nota técnica pesa pelo peso da técnica no critério escolhido.</p>
 </section>
 
 <section class="card">
   <h2><span class="n">2</span>Margem esperada</h2>
-  <div class="grid">
-    <label>Desconto planejado sobre a referência (%)<input id="desc" type="number" value="14" step="0.5"></label>
-    <label>Custo direto estimado (R$) — inclui mobilização<input id="custo" type="number" value="23000000" step="100000"></label>
-    <label>Impostos sobre a receita (%)<input id="imp" type="number" value="11" step="0.1"></label>
+  <h3 style="margin-top:0">Equipe técnica (custo mensal com encargos)</h3>
+  <table>
+    <thead><tr><th>Perfil</th><th>Qtd</th><th>Meses</th><th>Custo mensal (R$)</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody id="team"></tbody>
+  </table>
+  <div class="row-actions"><button id="addRole">+ Adicionar perfil</button></div>
+  <div class="grid" style="margin-top:12px">
+    <label>Despesas diretas mensais (R$) — veículos, hospedagem, laboratório, software<input id="despMes" type="number" value="85000" step="5000"></label>
+    <label>Subcontratados (R$) — sondagens, ensaios, topografia<input id="subc" type="number" value="400000" step="10000"></label>
+    <label>Desconto planejado sobre a referência (%)<input id="desc" type="number" value="12" step="0.5"></label>
+    <label>Impostos sobre a receita (%) — ISS, PIS/COFINS, IR/CSLL<input id="imp" type="number" value="14" step="0.1"></label>
     <label>Overhead sobre o faturamento (%)<input id="oh" type="number" value="18" step="0.1"></label>
     <label>Margem líquida-alvo (%)<input id="alvo" type="number" value="10" step="0.5"></label>
   </div>
-  <p class="hint">O overhead usa a meta de 18% do planejamento. A margem final já desconta provisão de risco, custo financeiro e seguro-garantia (blocos 5, 6 e 7).</p>
+  <p class="hint">Custo direto calculado: <b id="custoCalc">—</b>. O overhead usa a meta de 18% do planejamento. A margem final já desconta provisão de risco, custo financeiro e seguro-garantia (blocos 5, 6 e 7).</p>
 </section>
 
 <section class="card">
@@ -121,30 +132,29 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transf
     <tbody id="comps"></tbody>
   </table>
   <div class="row-actions"><button id="addComp">+ Adicionar concorrente</button></div>
-  <p class="hint">Fonte sugerida: atas e resultados no PNCP e nos portais dos tribunais de contas. Com a lista preenchida, o número de concorrentes vem dela.</p>
+  <p class="hint">Fonte sugerida: atas e resultados no PNCP e nos portais dos DERs e do DNIT. Mapeie também consórcios recorrentes. Com a lista preenchida, o número de concorrentes vem dela.</p>
 </section>
 
 <section class="card">
   <h2><span class="n">4</span>Capacidade operacional</h2>
   <div class="grid">
-    <label>Frentes/equipes necessárias<input id="eqN" type="number" value="4"></label>
-    <label>Frentes/equipes disponíveis<input id="eqD" type="number" value="3"></label>
-    <label>Equipamentos críticos necessários<input id="mqN" type="number" value="12"></label>
-    <label>Equipamentos críticos disponíveis<input id="mqD" type="number" value="10"></label>
-    <label>Profissionais-chave necessários<input id="chN" type="number" value="5"></label>
-    <label>Profissionais-chave disponíveis<input id="chD" type="number" value="5"></label>
-    <label>Atestado técnico exigido
+    <label>Profissionais a alocar (calculado do bloco 2)<input id="needStaff" type="number" readonly></label>
+    <label>Profissionais disponíveis hoje na equipe<input id="availStaff" type="number" value="9"></label>
+    <label>Profissionais-chave exigidos no edital<input id="keyN" type="number" value="4"></label>
+    <label>Profissionais-chave com acervo técnico (CAT) válido<input id="keyD" type="number" value="3"></label>
+    <label>Meses para mobilizar a equipe<input id="mobMeses" type="number" value="0.5" step="0.5"></label>
+    <label>Atestado técnico da empresa exigido
       <select id="att"><option value="1" selected>Atendido</option><option value="0.5">Parcial (via consórcio ou subcontrato)</option><option value="0">Não atendido</option></select></label>
   </div>
+  <p class="hint">Em consultoria, a capacidade é gente com acervo técnico. Profissional-chave sem CAT pode inabilitar ou reduzir a nota técnica.</p>
 </section>
 
 <section class="card">
   <h2><span class="n">5</span>Investimento inicial</h2>
   <div class="grid">
-    <label>Mobilização (R$) — informativo, já está no custo<input id="mob" type="number" value="1800000" step="100000"></label>
     <label>Garantia contratual (% do valor)<input id="gar" type="number" value="5" step="0.5"></label>
     <label>Prêmio do seguro-garantia (% ao ano)<input id="prem" type="number" value="1" step="0.1"></label>
-    <label>Caixa disponível para o contrato (R$)<input id="caixa" type="number" value="9000000" step="100000"></label>
+    <label>Caixa disponível para o contrato (R$)<input id="caixa" type="number" value="2500000" step="100000"></label>
     <label>Custo do capital (% ao mês)<input id="taxa" type="number" value="1.5" step="0.1"></label>
   </div>
 </section>
@@ -156,7 +166,7 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transf
     <label>Prazo de pagamento do órgão (dias)<input id="dpag" type="number" value="30"></label>
     <label>Atraso médio histórico do órgão (dias)<input id="datr" type="number" value="35"></label>
   </div>
-  <p class="hint">Use o histórico real de pagamento de cada órgão (medição até o dinheiro entrar no caixa).</p>
+  <p class="hint">Medição mensal dos serviços. Use o histórico real de pagamento de cada órgão (do fim do mês de serviço até o dinheiro entrar no caixa).</p>
 </section>
 
 <section class="card">
@@ -206,9 +216,9 @@ const pct = (v,d=1) => (v*100).toLocaleString('pt-BR',{maximumFractionDigits:d})
 
 /* Concorrentes */
 let comps = [
-  {nome:'Concorrente A (exemplo)',taxa:30,desc:18},
-  {nome:'Concorrente B (exemplo)',taxa:20,desc:15},
-  {nome:'Concorrente C (exemplo)',taxa:10,desc:22}
+  {nome:'Consultora A (exemplo)',taxa:30,desc:18},
+  {nome:'Consultora B (exemplo)',taxa:20,desc:15},
+  {nome:'Consórcio C (exemplo)',taxa:10,desc:22}
 ];
 function renderComps(){
   $('comps').innerHTML = comps.map((c,i)=>`
@@ -226,21 +236,53 @@ $('comps').addEventListener('input',e=>{
 });
 $('comps').addEventListener('click',e=>{
   const d=e.target.dataset.del; if(d===undefined) return;
-  comps.splice(+d,1); renderComps(); calc();
+  comps.splice(+d,1); renderComps(); renderTeam(); calc();
 });
-$('addComp').addEventListener('click',()=>{comps.push({nome:'Novo concorrente',taxa:15,desc:15}); renderComps(); calc();});
+$('addComp').addEventListener('click',()=>{comps.push({nome:'Novo concorrente',taxa:15,desc:15}); renderComps(); renderTeam(); calc();});
+
+/* Equipe */
+let team=[
+  {perfil:'Coordenador geral',q:1,m:24,c:28000},
+  {perfil:'Engenheiro residente',q:2,m:24,c:18000},
+  {perfil:'Engenheiro especialista (pavimento, geotecnia, OAE)',q:3,m:18,c:16000},
+  {perfil:'Técnico / topógrafo',q:4,m:24,c:7500},
+  {perfil:'Apoio administrativo / CAD',q:2,m:24,c:5500}
+];
+const fmtN=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:0});
+function renderTeam(){
+  $('team').innerHTML=team.map((r,i)=>`
+    <tr>
+      <td><input value="${r.perfil.replace(/"/g,'&quot;')}" data-t="${i}" data-k="perfil"></td>
+      <td><input type="number" value="${r.q}" data-t="${i}" data-k="q" style="width:60px"></td>
+      <td><input type="number" value="${r.m}" data-t="${i}" data-k="m" style="width:70px"></td>
+      <td><input type="number" value="${r.c}" data-t="${i}" data-k="c" step="500"></td>
+      <td id="sub${i}">${brl(r.q*r.m*r.c)}</td>
+      <td><button data-delt="${i}" aria-label="Remover">✕</button></td>
+    </tr>`).join('')||'<tr><td colspan="6" class="muted">Nenhum perfil.</td></tr>';
+}
+$('team').addEventListener('input',e=>{
+  const t=e.target; if(t.dataset.t===undefined) return;
+  team[+t.dataset.t][t.dataset.k]=t.dataset.k==='perfil'?t.value:(parseFloat(t.value)||0);
+  const r=team[+t.dataset.t]; const el=$('sub'+t.dataset.t); if(el) el.textContent=brl(r.q*r.m*r.c);
+  calc();
+});
+$('team').addEventListener('click',e=>{
+  const d=e.target.dataset.delt; if(d===undefined) return;
+  team.splice(+d,1); renderTeam(); calc();
+});
+$('addRole').addEventListener('click',()=>{team.push({perfil:'Novo perfil',q:1,m:12,c:10000}); renderTeam(); calc();});
 
 /* Riscos */
 const RISKS = [
-  ['Edital sem cláusula de reajuste ou com índice desfavorável',3,2],
-  ['Órgão com histórico de atraso de pagamento',3,1],
-  ['Projeto básico incompleto ou orçamento defasado',3,2],
-  ['Licenciamento ambiental ou desapropriações pendentes',3,1],
-  ['Prazo de execução apertado / multas elevadas',2,2],
-  ['Interferências e riscos geológicos / de subsolo',2,1],
-  ['Dependência de terceiros (concessionárias, subcontratados)',2,1],
-  ['Habilitação restritiva ou risco de inabilitação',2,0],
-  ['Risco jurídico, político ou de aditivos não aprovados',2,1]
+  ['Ordem de serviço tardia ou obra supervisionada paralisada (equipe parada)',3,1],
+  ['Prorrogações de prazo sem remuneração adicional (aditivo de valor negado)',3,2],
+  ['Órgão com histórico de atraso de medição ou pagamento',3,2],
+  ['Edital sem reajuste ou com horas subdimensionadas',3,1],
+  ['Escopo aberto ou mal definido (retrabalho, entregas sem limite)',2,2],
+  ['Disponibilidade e rotatividade de profissionais-chave',2,1],
+  ['Responsabilidade técnica e civil (erro de projeto ou de fiscalização)',2,1],
+  ['Dependência de decisões, licenças ou dados do órgão',2,1],
+  ['Critério técnico subjetivo ou habilitação restritiva',2,0]
 ];
 $('risks').innerHTML = RISKS.map((r,i)=>`
   <div class="risk"><span>${r[0]} <span class="muted">(peso ${r[1]})</span></span>
@@ -254,7 +296,7 @@ function model(descFrac, P){
   const lucro = preco*(1-P.imp-P.oh-k) - fixos;
   const margem = preco>0? lucro/preco : 0;
   // probabilidade de vitória
-  let adj = -0.18*(P.nComp-6) + 0.02*(P.ader-60) + 0.08*(descFrac*100-P.descmed) + P.rel + P.reg;
+  let adj = -0.18*(P.nComp-6) + 0.02*(P.ader-60) + (1-P.wT)*0.08*(descFrac*100-P.descmed) + P.wT*0.1*(P.nota-P.notamed) + P.rel + P.reg;
   if(P.comps.length) adj += -2.5*(P.avgTaxa-0.2);
   const p = sig(logit(P.base)+adj);
   const pmin = fixos/(1-P.imp-P.oh-P.alvo-k);
@@ -265,14 +307,16 @@ function params(){
   const valid = comps.filter(c=>c.nome!==undefined);
   const avgTaxa = valid.length? valid.reduce((s,c)=>s+c.taxa,0)/valid.length/100 : 0.2;
   const maxDesc = valid.length? Math.max(...valid.map(c=>c.desc))/100 : 0;
-  const meses=Math.max(1,num('meses')), custo=num('custo');
+  const meses=Math.max(1,num('meses'));
+  const pessoal=team.reduce((s,r)=>s+r.q*r.m*r.c,0);
+  const custo=pessoal+num('despMes')*meses+num('subc');
   const dias = num('dmed')+num('dpag')+num('datr');
-  const capGiro = custo/meses*dias/30;
+  const capGiro = custo/meses*(dias/30+num('mobMeses'));
   let sw=0, ss=0;
   RISKS.forEach((r,i)=>{sw+=r[1]; ss+=r[1]*(+$('rk'+i).value);});
   const riskFrac = ss/(3*sw);
   return {
-    valor:num('valor'),meses,custo,cprop:num('cproposta'),
+    valor:num('valor'),meses,custo,pessoal,wT:+$('crit').value,nota:num('nota'),notamed:num('notamed'),cprop:num('cproposta'),
     imp:num('imp')/100,oh:num('oh')/100,alvo:num('alvo')/100,
     gar:num('gar')/100,prem:num('prem')/100,
     base:clamp(num('base')/100,0.02,0.9),
@@ -299,7 +343,8 @@ function calc(){
   const sM = m.margem<=0?0:clamp(m.margem/P.alvo*100);
   const ratio=(a,b)=>b>0?Math.min(1,a/b):1;
   const att=+$('att').value;
-  const sC = 100*(0.35*ratio(num('eqD'),num('eqN'))+0.25*ratio(num('mqD'),num('mqN'))+0.2*ratio(num('chD'),num('chN'))+0.2*att);
+  const needStaff=team.reduce((s,r)=>s+r.q,0); $('needStaff').value=needStaff; $('custoCalc').textContent=brl(P.custo)+` (pessoal ${brl(P.pessoal)})`;
+  const sC = 100*(0.4*ratio(num('availStaff'),needStaff)+0.3*ratio(num('keyD'),num('keyN'))+0.3*att);
   const invest = P.capGiro + m.preco*P.gar*P.prem*P.meses/12 ;   // caixa imobilizado + prêmio
   const caixa = num('caixa');
   const sI = caixa>0? clamp(100*(1-invest/caixa)) : 50;
@@ -312,13 +357,15 @@ function calc(){
   if(att===0) blockers.push('Atestado técnico não atendido: risco de inabilitação.');
   if(caixa>0 && invest>caixa) blockers.push('Investimento inicial acima do caixa disponível.');
   if(m.lucro<=0) blockers.push('Lucro líquido negativo com o desconto planejado.');
-  if(sC<50) blockers.push('Capacidade operacional abaixo de 50%.');
+  if(sC<50) blockers.push('Capacidade da equipe abaixo de 50%.');
 
   const descMax = 1 - m.pmin/P.valor;
   if(m.margem<P.alvo) conds.push(`Margem de ${pct(m.margem)} abaixo da meta de ${pct(P.alvo,0)}. Desconto máximo para atingi-la: ${descMax>0?pct(descMax):'inviável com este custo'}.`);
   if(P.comps.length && P.maxDesc>d) conds.push(`Concorrente com desconto típico de ${pct(P.maxDesc,0)}, acima dos ${pct(d)} planejados. A chance real pode ser menor que a estimada.`);
   if(att===0.5) conds.push('Atestado só parcial: formalizar consórcio ou subcontratação antes de disputar.');
-  if(sC<80 && sC>=50) conds.push('Capacidade parcial: confirmar mobilização de equipes e equipamentos faltantes.');
+  if(num('keyD')<num('keyN')) conds.push(`Só ${num('keyD')} de ${num('keyN')} profissionais-chave têm acervo técnico válido: indicar substitutos ou formar consórcio.`);
+  if(num('availStaff')<needStaff) conds.push(`Faltam ${needStaff-num('availStaff')} profissionais: planejar contratação antes da ordem de serviço.`);
+  if(P.wT>0 && P.nota<P.notamed) conds.push(`Nota técnica esperada (${P.nota}) abaixo da mediana dos concorrentes (${P.notamed}): reforçar metodologia e equipe-chave.`);
   if(P.dias>90) conds.push(`Ciclo de recebimento de ${P.dias} dias: exigir fluxo de caixa com reforço de capital de giro.`);
   if(P.riskFrac>0.4) conds.push(`Risco contratual elevado (${pct(P.riskFrac,0)} do máximo): provisão de ${brl(P.prov)} já embutida. Rever cláusulas de reajuste e pagamento.`);
   if(m.p<0.15) conds.push(`Probabilidade de vitória baixa (${pct(m.p)}): avaliar se o custo de disputar compensa.`);
@@ -335,7 +382,7 @@ function calc(){
   $('bars').innerHTML =
     bar('1 · Prob. de vencer (peso 20%)',sP,pct(m.p))+
     bar('2 · Margem (peso 25%)',sM,pct(m.margem))+
-    bar('4 · Capacidade (peso 15%)',sC)+
+    bar('4 · Capacidade da equipe (peso 15%)',sC)+
     bar('5 · Investimento vs caixa (peso 10%)',sI)+
     bar('6 · Prazo de recebimento (peso 15%)',sPz,P.dias+' dias')+
     bar('7 · Riscos (peso 15%)',sR);
@@ -350,7 +397,7 @@ function calc(){
     ['Probabilidade de vitória',pct(m.p)],
     ['Valor esperado (prob. × lucro − proposta)',brl(m.ev)],
     ['Capital de giro necessário',brl(P.capGiro)],
-    ['Investimento inicial (giro + seguro)',brl(invest)],
+    ['Investimento inicial (giro, mobilização e seguro)',brl(invest)],
     ['Retorno sobre o investimento',pct(roi,0)],
     ['Provisão de risco',brl(P.prov)],
     ['Custo financeiro do giro',brl(P.fin)],
@@ -380,13 +427,13 @@ function calc(){
   ].join('\n');
 }
 
-document.addEventListener('input',e=>{ if(!e.target.dataset.i) calc(); });
+document.addEventListener('input',e=>{ if(e.target.dataset.i===undefined && e.target.dataset.t===undefined) calc(); });
 $('copy').addEventListener('click',async()=>{
   try{ await navigator.clipboard.writeText(lastSummary); $('copied').textContent='Copiado.'; }
   catch(_){ $('copied').textContent='Não foi possível copiar.'; }
   setTimeout(()=>$('copied').textContent='',2000);
 });
-renderComps(); calc();
+renderComps(); renderTeam(); calc();
 </script>
 </body>
 </html>
