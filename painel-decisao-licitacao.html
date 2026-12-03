@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Decisão de Licitação — Protótipo</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#e3e6eb;--acc:#1f5eff;
+  --ok:#12805c;--okbg:#e6f5ef;--warn:#b45309;--warnbg:#fdf3e1;--bad:#b42318;--badbg:#fdeceb;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10141a;--card:#181e27;--ink:#e8ecf2;--mut:#98a2b3;--line:#2a3340;--acc:#6b95ff;
+  --ok:#4cc79d;--okbg:#12302a;--warn:#f2b155;--warnbg:#3a2c12;--bad:#f1867d;--badbg:#3b1a18;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 8px;max-width:1280px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:var(--mut)}
+.note{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px}
+main{max-width:1280px;margin:auto;padding:12px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+section.card,aside .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.hint{font-size:12px;color:var(--mut);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td input{padding:5px 7px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.risk{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+aside{position:sticky;top:12px}
+@media (max-width:980px){aside{position:static}}
+.verdict{border-radius:10px;padding:14px;text-align:center;margin-bottom:12px}
+.verdict .t{font-size:20px;font-weight:700}
+.verdict .s{font-size:13px;margin-top:2px}
+.v-ok{background:var(--okbg);color:var(--ok)}
+.v-warn{background:var(--warnbg);color:var(--warn)}
+.v-bad{background:var(--badbg);color:var(--bad)}
+.score{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}
+.score b{font-size:40px;line-height:1}
+.score span{color:var(--mut)}
+.bar{margin:7px 0}
+.bar .l{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:3px}
+.bar .l b{color:var(--ink);font-weight:600}
+.bar .tr{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .fi{height:100%;border-radius:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;margin:6px 0}
+.kv div:nth-child(odd){color:var(--mut)}
+.kv div:nth-child(even){text-align:right;font-weight:600}
+ul.alerts{margin:6px 0 0;padding-left:18px;font-size:13px}
+ul.alerts li{margin:3px 0}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+tr.best td{background:var(--okbg);font-weight:600}
+tr.cur td{outline:1px solid var(--acc);outline-offset:-1px}
+.muted{color:var(--mut)}
+.row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel de Decisão de Licitação</h1>
+  <p>Uma ficha, 7 perguntas, uma recomendação: disputar, disputar com condições ou não disputar.</p>
+  <div class="note">Protótipo. Os valores já preenchidos são <b>fictícios</b>, só para demonstrar. A probabilidade de vitória usa uma regra heurística. Ela precisa ser calibrada com o histórico real da empresa antes de apoiar decisões.</div>
+</header>
+
+<main>
+<div>
+
+<section class="card">
+  <h2>Dados do edital</h2>
+  <div class="grid">
+    <label>Edital / objeto<input id="nome" type="text" value="Recuperação rodoviária — lote 2 (exemplo)"></label>
+    <label>Órgão<input id="orgao" type="text" value="Órgão estadual (exemplo)"></label>
+    <label>Valor de referência (R$)<input id="valor" type="number" value="45000000" step="100000"></label>
+    <label>Duração do contrato (meses)<input id="meses" type="number" value="24"></label>
+    <label>Custo da proposta (R$)<input id="cproposta" type="number" value="60000" step="1000"></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>Probabilidade de vencer</h2>
+  <div class="grid">
+    <label>Taxa histórica de vitória (%)<input id="base" type="number" value="22.8" step="0.1"></label>
+    <label>Nº de concorrentes (se a lista do bloco 3 estiver vazia)<input id="ncomp" type="number" value="6"></label>
+    <label>Aderência técnica ao edital (0–100)<input id="ader" type="number" value="75"></label>
+    <label>Desconto mediano dos vencedores (%)<input id="descmed" type="number" value="15" step="0.5"></label>
+    <label>Relacionamento com o órgão
+      <select id="rel"><option value="-0.25">Baixo</option><option value="0" selected>Médio</option><option value="0.3">Alto</option></select></label>
+    <label>Experiência na região
+      <select id="reg"><option value="-0.2">Nenhuma</option><option value="0" selected>Alguma</option><option value="0.25">Forte (ex.: Nordeste)</option></select></label>
+  </div>
+  <p class="hint">Heurística: parte da taxa histórica e ajusta por concorrência, aderência, desconto, relacionamento e região.</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>Margem esperada</h2>
+  <div class="grid">
+    <label>Desconto planejado sobre a referência (%)<input id="desc" type="number" value="14" step="0.5"></label>
+    <label>Custo direto estimado (R$) — inclui mobilização<input id="custo" type="number" value="23000000" step="100000"></label>
+    <label>Impostos sobre a receita (%)<input id="imp" type="number" value="11" step="0.1"></label>
+    <label>Overhead sobre o faturamento (%)<input id="oh" type="number" value="18" step="0.1"></label>
+    <label>Margem líquida-alvo (%)<input id="alvo" type="number" value="10" step="0.5"></label>
+  </div>
+  <p class="hint">O overhead usa a meta de 18% do planejamento. A margem final já desconta provisão de risco, custo financeiro e seguro-garantia (blocos 5, 6 e 7).</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>Concorrentes prováveis</h2>
+  <table>
+    <thead><tr><th>Concorrente</th><th>Taxa de vitória no órgão (%)</th><th>Desconto típico (%)</th><th></th></tr></thead>
+    <tbody id="comps"></tbody>
+  </table>
+  <div class="row-actions"><button id="addComp">+ Adicionar concorrente</button></div>
+  <p class="hint">Fonte sugerida: atas e resultados no PNCP e nos portais dos tribunais de contas. Com a lista preenchida, o número de concorrentes vem dela.</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>Capacidade operacional</h2>
+  <div class="grid">
+    <label>Frentes/equipes necessárias<input id="eqN" type="number" value="4"></label>
+    <label>Frentes/equipes disponíveis<input id="eqD" type="number" value="3"></label>
+    <label>Equipamentos críticos necessários<input id="mqN" type="number" value="12"></label>
+    <label>Equipamentos críticos disponíveis<input id="mqD" type="number" value="10"></label>
+    <label>Profissionais-chave necessários<input id="chN" type="number" value="5"></label>
+    <label>Profissionais-chave disponíveis<input id="chD" type="number" value="5"></label>
+    <label>Atestado técnico exigido
+      <select id="att"><option value="1" selected>Atendido</option><option value="0.5">Parcial (via consórcio ou subcontrato)</option><option value="0">Não atendido</option></select></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>Investimento inicial</h2>
+  <div class="grid">
+    <label>Mobilização (R$) — informativo, já está no custo<input id="mob" type="number" value="1800000" step="100000"></label>
+    <label>Garantia contratual (% do valor)<input id="gar" type="number" value="5" step="0.5"></label>
+    <label>Prêmio do seguro-garantia (% ao ano)<input id="prem" type="number" value="1" step="0.1"></label>
+    <label>Caixa disponível para o contrato (R$)<input id="caixa" type="number" value="9000000" step="100000"></label>
+    <label>Custo do capital (% ao mês)<input id="taxa" type="number" value="1.5" step="0.1"></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">6</span>Prazo esperado de recebimento</h2>
+  <div class="grid">
+    <label>Ciclo de medição e aprovação (dias)<input id="dmed" type="number" value="30"></label>
+    <label>Prazo de pagamento do órgão (dias)<input id="dpag" type="number" value="30"></label>
+    <label>Atraso médio histórico do órgão (dias)<input id="datr" type="number" value="35"></label>
+  </div>
+  <p class="hint">Use o histórico real de pagamento de cada órgão (medição até o dinheiro entrar no caixa).</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>Riscos que podem comprometer o contrato</h2>
+  <div id="risks"></div>
+  <p class="hint">Gravidade: 0 = não se aplica, 1 = baixa, 2 = média, 3 = alta. Peso reflete o impacto típico no contrato.</p>
+</section>
+
+</div>
+
+<aside>
+  <div class="card">
+    <div id="verdict" class="verdict"><div class="t">—</div><div class="s"></div></div>
+    <div class="score"><b id="total">0</b><span>/ 100 nota geral</span></div>
+    <div id="bars"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Números-chave</h3>
+    <div class="kv" id="kv"></div>
+    <h3>Alertas e condições</h3>
+    <ul class="alerts" id="alerts"></ul>
+    <div class="row-actions"><button id="copy" class="pri">Copiar resumo</button><span id="copied" class="muted" style="align-self:center;font-size:12px"></span></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Quanto de desconto dar?</h3>
+    <table>
+      <thead><tr><th>Desconto</th><th>P(vitória)</th><th>Margem</th><th>Valor esperado</th></tr></thead>
+      <tbody id="scen"></tbody>
+    </table>
+    <p class="hint">Valor esperado = probabilidade × lucro − custo da proposta. Mais desconto aumenta a chance de ganhar e reduz o lucro.</p>
+  </div>
+</aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const sig = x => 1/(1+Math.exp(-x));
+const logit = p => Math.log(p/(1-p));
+const clamp = (x,a=0,b=100) => Math.min(b,Math.max(a,x));
+const brl = v => {
+  const a = Math.abs(v), s = v<0?'−':'';
+  if(a>=1e6) return s+'R$ '+(a/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi';
+  return s+'R$ '+a.toLocaleString('pt-BR',{maximumFractionDigits:0});
+};
+const pct = (v,d=1) => (v*100).toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
+
+/* Concorrentes */
+let comps = [
+  {nome:'Concorrente A (exemplo)',taxa:30,desc:18},
+  {nome:'Concorrente B (exemplo)',taxa:20,desc:15},
+  {nome:'Concorrente C (exemplo)',taxa:10,desc:22}
+];
+function renderComps(){
+  $('comps').innerHTML = comps.map((c,i)=>`
+    <tr>
+      <td><input value="${c.nome.replace(/"/g,'&quot;')}" data-i="${i}" data-k="nome"></td>
+      <td><input type="number" value="${c.taxa}" data-i="${i}" data-k="taxa"></td>
+      <td><input type="number" value="${c.desc}" data-i="${i}" data-k="desc" step="0.5"></td>
+      <td><button data-del="${i}" aria-label="Remover">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum concorrente listado.</td></tr>';
+}
+$('comps').addEventListener('input',e=>{
+  const t=e.target; if(t.dataset.i===undefined) return;
+  comps[+t.dataset.i][t.dataset.k] = t.dataset.k==='nome'? t.value : (parseFloat(t.value)||0);
+  calc();
+});
+$('comps').addEventListener('click',e=>{
+  const d=e.target.dataset.del; if(d===undefined) return;
+  comps.splice(+d,1); renderComps(); calc();
+});
+$('addComp').addEventListener('click',()=>{comps.push({nome:'Novo concorrente',taxa:15,desc:15}); renderComps(); calc();});
+
+/* Riscos */
+const RISKS = [
+  ['Edital sem cláusula de reajuste ou com índice desfavorável',3,2],
+  ['Órgão com histórico de atraso de pagamento',3,1],
+  ['Projeto básico incompleto ou orçamento defasado',3,2],
+  ['Licenciamento ambiental ou desapropriações pendentes',3,1],
+  ['Prazo de execução apertado / multas elevadas',2,2],
+  ['Interferências e riscos geológicos / de subsolo',2,1],
+  ['Dependência de terceiros (concessionárias, subcontratados)',2,1],
+  ['Habilitação restritiva ou risco de inabilitação',2,0],
+  ['Risco jurídico, político ou de aditivos não aprovados',2,1]
+];
+$('risks').innerHTML = RISKS.map((r,i)=>`
+  <div class="risk"><span>${r[0]} <span class="muted">(peso ${r[1]})</span></span>
+  <select id="rk${i}">${[0,1,2,3].map(v=>`<option value="${v}"${v===r[2]?' selected':''}>${['0 — não se aplica','1 — baixa','2 — média','3 — alta'][v]}</option>`).join('')}</select></div>`).join('');
+
+/* Modelo */
+function model(descFrac, P){
+  const ref=P.valor, preco=ref*(1-descFrac);
+  const k = P.gar*P.prem*P.meses/12;                 // seguro-garantia como fração do preço
+  const fixos = P.custo + P.prov + P.fin;            // custos que não dependem do preço
+  const lucro = preco*(1-P.imp-P.oh-k) - fixos;
+  const margem = preco>0? lucro/preco : 0;
+  // probabilidade de vitória
+  let adj = -0.18*(P.nComp-6) + 0.02*(P.ader-60) + 0.08*(descFrac*100-P.descmed) + P.rel + P.reg;
+  if(P.comps.length) adj += -2.5*(P.avgTaxa-0.2);
+  const p = sig(logit(P.base)+adj);
+  const pmin = fixos/(1-P.imp-P.oh-P.alvo-k);
+  return {preco,lucro,margem,p,pmin,ev:p*lucro-P.cprop,k};
+}
+
+function params(){
+  const valid = comps.filter(c=>c.nome!==undefined);
+  const avgTaxa = valid.length? valid.reduce((s,c)=>s+c.taxa,0)/valid.length/100 : 0.2;
+  const maxDesc = valid.length? Math.max(...valid.map(c=>c.desc))/100 : 0;
+  const meses=Math.max(1,num('meses')), custo=num('custo');
+  const dias = num('dmed')+num('dpag')+num('datr');
+  const capGiro = custo/meses*dias/30;
+  let sw=0, ss=0;
+  RISKS.forEach((r,i)=>{sw+=r[1]; ss+=r[1]*(+$('rk'+i).value);});
+  const riskFrac = ss/(3*sw);
+  return {
+    valor:num('valor'),meses,custo,cprop:num('cproposta'),
+    imp:num('imp')/100,oh:num('oh')/100,alvo:num('alvo')/100,
+    gar:num('gar')/100,prem:num('prem')/100,
+    base:clamp(num('base')/100,0.02,0.9),
+    nComp: valid.length||num('ncomp'), comps:valid, avgTaxa, maxDesc,
+    ader:num('ader'), descmed:num('descmed'), rel:+$('rel').value, reg:+$('reg').value,
+    dias, capGiro, fin: capGiro*(num('taxa')/100)*meses,
+    prov: custo*0.06*riskFrac, riskFrac
+  };
+}
+
+function bar(label,val,note){
+  const c = val>=70?'var(--ok)':val>=50?'var(--warn)':'var(--bad)';
+  return `<div class="bar"><div class="l"><span>${label}</span><b>${Math.round(val)}${note?` · ${note}`:''}</b></div><div class="tr"><div class="fi" style="width:${clamp(val)}%;background:${c}"></div></div></div>`;
+}
+
+let lastSummary='';
+function calc(){
+  const P = params();
+  const d = num('desc')/100;
+  const m = model(d,P);
+
+  // pontuações
+  const sP = clamp(m.p/0.45*100);
+  const sM = m.margem<=0?0:clamp(m.margem/P.alvo*100);
+  const ratio=(a,b)=>b>0?Math.min(1,a/b):1;
+  const att=+$('att').value;
+  const sC = 100*(0.35*ratio(num('eqD'),num('eqN'))+0.25*ratio(num('mqD'),num('mqN'))+0.2*ratio(num('chD'),num('chN'))+0.2*att);
+  const invest = P.capGiro + m.preco*P.gar*P.prem*P.meses/12 ;   // caixa imobilizado + prêmio
+  const caixa = num('caixa');
+  const sI = caixa>0? clamp(100*(1-invest/caixa)) : 50;
+  const sPz = clamp(100-(P.dias-30)/150*100);
+  const sR = 100-100*P.riskFrac;
+  const total = 0.20*sP+0.25*sM+0.15*sC+0.10*sI+0.15*sPz+0.15*sR;
+
+  // bloqueios e alertas
+  const blockers=[], conds=[];
+  if(att===0) blockers.push('Atestado técnico não atendido: risco de inabilitação.');
+  if(caixa>0 && invest>caixa) blockers.push('Investimento inicial acima do caixa disponível.');
+  if(m.lucro<=0) blockers.push('Lucro líquido negativo com o desconto planejado.');
+  if(sC<50) blockers.push('Capacidade operacional abaixo de 50%.');
+
+  const descMax = 1 - m.pmin/P.valor;
+  if(m.margem<P.alvo) conds.push(`Margem de ${pct(m.margem)} abaixo da meta de ${pct(P.alvo,0)}. Desconto máximo para atingi-la: ${descMax>0?pct(descMax):'inviável com este custo'}.`);
+  if(P.comps.length && P.maxDesc>d) conds.push(`Concorrente com desconto típico de ${pct(P.maxDesc,0)}, acima dos ${pct(d)} planejados. A chance real pode ser menor que a estimada.`);
+  if(att===0.5) conds.push('Atestado só parcial: formalizar consórcio ou subcontratação antes de disputar.');
+  if(sC<80 && sC>=50) conds.push('Capacidade parcial: confirmar mobilização de equipes e equipamentos faltantes.');
+  if(P.dias>90) conds.push(`Ciclo de recebimento de ${P.dias} dias: exigir fluxo de caixa com reforço de capital de giro.`);
+  if(P.riskFrac>0.4) conds.push(`Risco contratual elevado (${pct(P.riskFrac,0)} do máximo): provisão de ${brl(P.prov)} já embutida. Rever cláusulas de reajuste e pagamento.`);
+  if(m.p<0.15) conds.push(`Probabilidade de vitória baixa (${pct(m.p)}): avaliar se o custo de disputar compensa.`);
+
+  // veredito
+  let cls,txt,sub;
+  if(blockers.length){cls='v-bad';txt='NÃO DISPUTAR';sub='Há impedimentos críticos.';}
+  else if(total>=70 && m.margem>=P.alvo){cls='v-ok';txt='DISPUTAR';sub='Nota alta e margem dentro da meta.';}
+  else if(total>=50){cls='v-warn';txt='DISPUTAR COM CONDIÇÕES';sub='Viável se as condições abaixo forem atendidas.';}
+  else {cls='v-bad';txt='NÃO DISPUTAR';sub='Nota geral abaixo de 50.';}
+  $('verdict').className='verdict '+cls;
+  $('verdict').innerHTML=`<div class="t">${txt}</div><div class="s">${sub}</div>`;
+  $('total').textContent=Math.round(total);
+  $('bars').innerHTML =
+    bar('1 · Prob. de vencer (peso 20%)',sP,pct(m.p))+
+    bar('2 · Margem (peso 25%)',sM,pct(m.margem))+
+    bar('4 · Capacidade (peso 15%)',sC)+
+    bar('5 · Investimento vs caixa (peso 10%)',sI)+
+    bar('6 · Prazo de recebimento (peso 15%)',sPz,P.dias+' dias')+
+    bar('7 · Riscos (peso 15%)',sR);
+
+  const roi = invest>0? m.lucro/invest : 0;
+  $('kv').innerHTML = [
+    ['Preço proposto',brl(m.preco)],
+    ['Lucro líquido esperado',`<span class="${m.lucro>=0?'pos':'neg'}">${brl(m.lucro)}</span>`],
+    ['Margem líquida',pct(m.margem)],
+    ['Preço mínimo p/ meta de margem',brl(m.pmin)],
+    ['Desconto máximo p/ meta',descMax>0?pct(descMax):'—'],
+    ['Probabilidade de vitória',pct(m.p)],
+    ['Valor esperado (prob. × lucro − proposta)',brl(m.ev)],
+    ['Capital de giro necessário',brl(P.capGiro)],
+    ['Investimento inicial (giro + seguro)',brl(invest)],
+    ['Retorno sobre o investimento',pct(roi,0)],
+    ['Provisão de risco',brl(P.prov)],
+    ['Custo financeiro do giro',brl(P.fin)],
+  ].map(([a,b])=>`<div>${a}</div><div>${b}</div>`).join('');
+
+  const items=[...blockers.map(b=>`<li class="neg"><b>Impedimento:</b> ${b}</li>`),...conds.map(c=>`<li>${c}</li>`)];
+  $('alerts').innerHTML = items.join('') || '<li class="pos">Sem alertas relevantes.</li>';
+
+  // cenários de desconto
+  const steps=[0,5,10,15,20,25,30].map(x=>x/100);
+  if(!steps.some(s=>Math.abs(s-d)<1e-9)) steps.push(d);
+  steps.sort((a,b)=>a-b);
+  const rows=steps.map(s=>({s,...model(s,P)}));
+  const best = rows.filter(r=>r.lucro>0).reduce((a,b)=>(!a||b.ev>a.ev)?b:a,null);
+  $('scen').innerHTML = rows.map(r=>`<tr class="${best&&r.s===best.s?'best':''} ${Math.abs(r.s-d)<1e-9?'cur':''}">
+    <td>${pct(r.s)}${Math.abs(r.s-d)<1e-9?' ◂':''}</td><td>${pct(r.p)}</td>
+    <td class="${r.margem>=0?'':'neg'}">${pct(r.margem)}</td><td>${brl(r.ev)}</td></tr>`).join('');
+
+  lastSummary = [
+    `DECISÃO: ${txt} — nota ${Math.round(total)}/100`,
+    `Edital: ${$('nome').value} | Órgão: ${$('orgao').value}`,
+    `Preço proposto: ${brl(m.preco)} (desconto ${pct(d)}) | Margem líquida: ${pct(m.margem)} | Lucro: ${brl(m.lucro)}`,
+    `Prob. de vitória: ${pct(m.p)} | Valor esperado: ${brl(m.ev)}`,
+    `Preço mínimo p/ meta de margem: ${brl(m.pmin)} | Desconto máximo: ${descMax>0?pct(descMax):'inviável'}`,
+    `Investimento inicial: ${brl(invest)} | Ciclo de recebimento: ${P.dias} dias`,
+    ...blockers.map(b=>`IMPEDIMENTO: ${b}`), ...conds.map(c=>`CONDIÇÃO: ${c}`)
+  ].join('\n');
+}
+
+document.addEventListener('input',e=>{ if(!e.target.dataset.i) calc(); });
+$('copy').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(lastSummary); $('copied').textContent='Copiado.'; }
+  catch(_){ $('copied').textContent='Não foi possível copiar.'; }
+  setTimeout(()=>$('copied').textContent='',2000);
+});
+renderComps(); calc();
+</script>
+</body>
+</html>
