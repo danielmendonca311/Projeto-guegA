@@ -101,18 +101,26 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .tbl-scroll{overflow-x:auto}
+.tabbtn.adm-only{display:none}
+body.admin .tabbtn.adm-only{display:inline-block}
+.admbar{display:none;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:13px}
+body.admin .admbar{display:block}
+.foot{max-width:1280px;margin:0 auto;padding:8px 24px 28px;font-size:12px;color:var(--mut)}
+.foot label{flex-direction:row;align-items:center;gap:8px;font-size:12px}
+.foot input{width:auto}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><b>Plataforma de Inteligência em Licitações</b><span>Protótipo editável · Consultoria e supervisão</span></div>
+  <div id="admbar" class="admbar">Modo administrador: simula o back-end. Contexto, IA (RAG), acervo e direcionamento de parcerias <b>não aparecem para os usuários</b>.</div>
   <div class="tabs" role="tablist">
     <button class="tabbtn" role="tab" data-tab="painel">Painel</button>
     <button class="tabbtn" role="tab" data-tab="analise">Nova análise</button>
     <button class="tabbtn" role="tab" data-tab="empresa">Empresa e contratos</button>
-    <button class="tabbtn" role="tab" data-tab="contexto">Contexto e IA (RAG)</button>
-    <button class="tabbtn" role="tab" data-tab="acervo">Acervo de decisões</button>
-    <button class="tabbtn" role="tab" data-tab="proposta">Proposta de parceria</button>
+    <button class="tabbtn adm-only" role="tab" data-tab="contexto">Back-end: contexto e IA</button>
+    <button class="tabbtn adm-only" role="tab" data-tab="acervo">Back-end: acervo de decisões</button>
+    <button class="tabbtn" role="tab" data-tab="proposta">Petição</button>
   </div>
 </header>
 
@@ -141,7 +149,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 
 <!-- ============ ANÁLISE ============ -->
 <section id="tab-analise" class="tab">
-<div class="wrap" style="padding-bottom:0"><div class="note" style="margin:0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Os valores preenchidos são <b>fictícios</b>. A probabilidade de vitória usa uma regra heurística e precisa ser calibrada com o histórico real. Use "Registrar no acervo" para guardar a decisão.</div></div>
+<div class="wrap" style="padding-bottom:0"><div class="note" style="margin:0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Os valores preenchidos são <b>fictícios</b>. A probabilidade de vitória usa uma regra heurística e precisa ser calibrada com o histórico real. Use "Salvar análise" para guardar a decisão.</div></div>
 <main>
 <div>
 
@@ -257,7 +265,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
     <div class="kv" id="kv"></div>
     <h3>Alertas e condições</h3>
     <ul class="alerts" id="alerts"></ul>
-    <div class="row-actions"><button id="copy" class="pri">Copiar resumo</button><button id="reg">Registrar no acervo</button><span id="copied" class="muted" style="align-self:center;font-size:12px"></span></div>
+    <div class="row-actions"><button id="copy" class="pri">Copiar resumo</button><button id="reg">Salvar análise</button><span id="copied" class="muted" style="align-self:center;font-size:12px"></span></div>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Quanto de desconto dar?</h3>
@@ -310,7 +318,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 <!-- ============ CONTEXTO / RAG ============ -->
 <section id="tab-contexto" class="tab">
 <div class="wrap">
-  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Configuração avançada. Aqui a empresa ensina a plataforma como decide. Este protótipo usa <b>busca por palavras (TF-IDF)</b> no navegador. Na versão de produção entram embeddings, banco vetorial e controle de acesso.</div>
+  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Back-end: configuração avançada. A empresa ensina a plataforma como decidir, e isso <b>não aparece para os usuários</b>. Este protótipo usa <b>busca por palavras (TF-IDF)</b> no navegador. Na versão de produção entram embeddings, banco vetorial e controle de acesso.</div>
   <div class="twocol">
     <div class="card">
       <h2>Perfil da empresa</h2>
@@ -328,6 +336,15 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
       <label style="margin-top:10px">Regiões e órgãos prioritários<input id="cx_prior" type="text"></label>
       <label style="margin-top:10px">Órgãos ou objetos com restrição<input id="cx_restr" type="text"></label>
       <div class="row-actions"><button id="cx_apply" class="pri">Aplicar ao painel de análise</button><span class="muted" style="font-size:12px;align-self:center">Preenche margem-alvo e caixa disponível.</span></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h2>Direcionamento de parcerias (back-end)</h2>
+      <p class="hint" style="margin:0 0 8px">Não aparece para os usuários. Define internamente qual operação a petição deve pedir. O destinatário é escolhido pelo usuário.</p>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Parceiro possível</th><th>Operação sugerida</th><th>Quando sugerir</th><th>Ativo</th><th></th></tr></thead>
+        <tbody id="pt_tab"></tbody>
+      </table></div>
+      <div class="row-actions"><button id="pt_add">+ Adicionar parceiro</button></div>
     </div>
     <div class="card">
       <h2>Fontes de conhecimento</h2>
@@ -354,7 +371,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 <!-- ============ ACERVO ============ -->
 <section id="tab-acervo" class="tab">
 <div class="wrap">
-  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Acervo de decisões: memória da empresa. Os exemplos abaixo são <b>fictícios</b>. Descreva um edital novo e a plataforma busca os precedentes mais parecidos.</div>
+  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Back-end: acervo de decisões, a memória da empresa. Cada "Salvar análise" dos usuários entra aqui. Os exemplos abaixo são <b>fictícios</b>. Descreva um edital novo e a plataforma busca os precedentes mais parecidos.</div>
   <div class="twocol">
     <div class="card">
       <h2>Buscar precedentes</h2>
@@ -386,14 +403,13 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 <!-- ============ PROPOSTA ============ -->
 <section id="tab-proposta" class="tab">
 <div class="wrap">
-  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Monta um <b>rascunho</b> de proposta de parceria com os dados da plataforma. Todo o texto é editável. Não é peça jurídica: revisar com o jurídico antes de enviar. As condições do parceiro devem ser validadas com ele.</div>
+  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Monta o <b>rascunho da petição</b> com os dados da plataforma: empresa, contratos, capital de giro e prazos de recebimento. Todo o texto é editável. Não é peça jurídica: revisar antes de enviar.</div>
   <div class="twocol">
     <div class="card">
-      <h2>Dados da proposta</h2>
+      <h2>Dados da petição</h2>
       <div class="grid">
-        <label>Parceiro<input id="pp_parc" value="Primo Capital"></label>
-        <label>Tipo de operação
-          <select id="pp_tipo"><option>Antecipação de recebíveis de medições</option><option>Linha de capital de giro para contratos ganhos</option><option>Garantias e seguro-garantia</option><option>Parceria estratégica (outra)</option></select></label>
+        <label>Destinatário<input id="pp_parc" placeholder="[Nome do destinatário]"></label>
+        <label>Assunto<input id="pp_assunto" value="Solicitação de apoio ao capital de giro de contratos públicos"></label>
         <label>Valor pretendido (R$)<input id="pp_valor" type="number" step="100000"></label>
         <label>Prazo (meses)<input id="pp_prazo" type="number" value="24"></label>
         <label>Responsável pela assinatura<input id="pp_resp" value="[Nome e cargo]"></label>
@@ -414,6 +430,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 </div>
 </section>
 
+<footer class="foot"><label><input type="checkbox" id="adm_toggle"> Modo administrador (simulação do back-end, só para a equipe)</label></footer>
 <div id="toast" class="toast" role="status"></div>
 
 <script>
@@ -661,9 +678,10 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 const fmt1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
 
 /* ---------- abas ---------- */
+let admin=false;try{admin=localStorage.getItem('plat_admin')==='1'}catch(e){}
 const TABS=['painel','analise','empresa','contexto','acervo','proposta'];
 function showTab(n){
-  if(TABS.indexOf(n)<0) n='painel';
+  if(TABS.indexOf(n)<0||((n==='contexto'||n==='acervo')&&!admin)) n='painel';
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+n));
   document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===n)));
   if(n==='proposta'&&window.__renderProp)window.__renderProp();
@@ -688,18 +706,15 @@ const cx=Object.assign({},CX0,store.get('ctx',{}));
 const F={cx_perfil:'perfil',cx_dif:'dif',cx_margem:'margem',cx_prazo:'prazo',cx_caixa:'caixa',cx_chance:'chance',cx_prior:'prior',cx_restr:'restr',cx_k:'k',cx_sim:'sim',cx_perfilacc:'acc'};
 Object.keys(F).forEach(id=>{
   const el=$(id); el.value=cx[F[id]];
-  el.addEventListener('input',()=>{cx[F[id]]=el.type==='number'?(parseFloat(el.value)||0):el.value;store.set('ctx',cx);drawDash();});
+  el.addEventListener('input',()=>{cx[F[id]]=el.type==='number'?(parseFloat(el.value)||0):el.value;store.set('ctx',cx);drawDash();if(id==='cx_margem'||id==='cx_caixa')applyRules();});
 });
 ['cx_cite:cite','cx_log:log'].forEach(p=>{const [id,k]=p.split(':');const el=$(id);el.checked=!!cx[k];el.addEventListener('change',()=>{cx[k]=el.checked;store.set('ctx',cx)});});
 function renderSrc(){
   $('cx_src').innerHTML=cx.src.map((s,i)=>`<div class="toggle"><input type="checkbox" id="src${i}" data-si="${i}" ${s.on?'checked':''}><label for="src${i}" style="font-size:14px;color:var(--ink)">${esc(s.l)}</label><small>${s.on?'ativa':'desligada'} · ${esc(s.n)}</small></div>`).join('');
 }
 $('cx_src').addEventListener('change',e=>{const i=e.target.dataset.si;if(i===undefined)return;cx.src[+i].on=e.target.checked;store.set('ctx',cx);renderSrc();});
-$('cx_apply').addEventListener('click',()=>{
-  $('alvo').value=cx.margem;$('caixa').value=cx.caixa;
-  if(window.calc)window.calc();
-  toast('Margem-alvo e caixa aplicados à Nova análise.');
-});
+function applyRules(){$('alvo').value=cx.margem;$('caixa').value=cx.caixa;if(window.calc)window.calc();}
+$('cx_apply').addEventListener('click',()=>{applyRules();toast('Regras aplicadas à Nova análise.');});
 /* documentos locais para a busca */
 let kb=[];
 $('cx_files').addEventListener('change',async e=>{
@@ -806,7 +821,7 @@ $('reg').addEventListener('click',()=>{
   const dec=/N[ÃA]O/.test(v)?'Não disputar':/CONDI/.test(v)?'Disputar com condições':'Disputar';
   const mot=Array.from(document.querySelectorAll('#alerts li')).map(li=>li.textContent.trim()).join(' ').slice(0,300)||'Sem alertas relevantes.';
   acervo.unshift({objeto:$('nome').value,orgao:$('orgao').value,data:new Date().toISOString().slice(0,7),decisao:dec,motivo:mot+' Nota '+$('total').textContent+'/100.',resultado:'Em aberto'});
-  store.set('acervo',acervo);renderAcervo();toast('Decisão registrada no acervo.');
+  store.set('acervo',acervo);renderAcervo();toast('Análise salva.');
 });
 
 /* busca por similaridade (TF-IDF) */
@@ -846,6 +861,27 @@ $('q_go').addEventListener('click',()=>{
   $('q_out').innerHTML=html;
 });
 
+
+/* ---------- direcionamento de parcerias (back-end) ---------- */
+const PT0=[{nome:'Primo Capital',op:'Antecipação de recebíveis de medições',quando:'giro',on:true}];
+let parts=store.get('parts',PT0);
+const QUANDO={giro:'Capital de giro maior que o caixa',sempre:'Sempre',nunca:'Nunca'};
+function renderParts(){
+  $('pt_tab').innerHTML=parts.map((r,i)=>`<tr>
+   <td><input data-pt="${i}" data-k="nome" value="${esc(r.nome)}"></td>
+   <td><input data-pt="${i}" data-k="op" value="${esc(r.op)}" style="min-width:260px"></td>
+   <td><select data-pt="${i}" data-k="quando">${Object.keys(QUANDO).map(k=>`<option value="${k}"${k===r.quando?' selected':''}>${QUANDO[k]}</option>`).join('')}</select></td>
+   <td><input type="checkbox" data-pt="${i}" data-k="on" ${r.on?'checked':''} style="width:auto"></td>
+   <td><button data-delpt="${i}" aria-label="Remover">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nenhum parceiro.</td></tr>';
+}
+$('pt_tab').addEventListener('input',e=>{const t=e.target;if(t.dataset.pt===undefined)return;parts[+t.dataset.pt][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;store.set('parts',parts);});
+$('pt_tab').addEventListener('click',e=>{const d=e.target.dataset.delpt;if(d===undefined)return;parts.splice(+d,1);store.set('parts',parts);renderParts();});
+$('pt_add').addEventListener('click',()=>{parts.push({nome:'Novo parceiro',op:'Apoio ao capital de giro',quando:'giro',on:true});store.set('parts',parts);renderParts();});
+function backendOp(P){
+  const caixa=parseFloat($('caixa').value)||0;
+  const hit=parts.find(p=>p.on&&(p.quando==='sempre'||(p.quando==='giro'&&P&&P.capGiro>caixa)));
+  return hit?hit.op:'Apoio ao capital de giro dos contratos';
+}
 
 /* ---------- empresa e contratos ---------- */
 const EM0={razao:'ESTRATEGICA ENGENHARIA LTDA',cnpj:'35.467.604/0001-27',abertura:'1991-03-05',situacao:'ATIVA',sede:'São Paulo/SP',filial:'Recife/PE (35.467.604/0009-84)'};
@@ -916,8 +952,8 @@ function gerar(){
   if(!$('pp_valor').value&&valor)$('pp_valor').value=valor;
   const gar=GAR.filter((g,i)=>garOn[i]).map(g=>'- '+g).join('\n')||'- A definir';
   const L=[];
-  L.push(`PROPOSTA DE PARCERIA — ${$('pp_tipo').value.toUpperCase()}`);
-  L.push(`Para: ${$('pp_parc').value}`);
+  L.push('PETIÇÃO — '+$('pp_assunto').value.toUpperCase());
+  L.push('Para: '+($('pp_parc').value||'[Destinatário]'));
   L.push(`De: ${em.razao}, CNPJ ${em.cnpj}`);
   L.push(`Data: ${hoje}`);
   L.push('');
@@ -936,7 +972,7 @@ function gerar(){
   }else L.push('Estimativa a partir da análise do contrato-modelo.');
   L.push('');
   L.push('4. PROPOSTA');
-  L.push(`Operação: ${$('pp_tipo').value}. Valor pretendido: ${brl(valor)}. Prazo: ${$('pp_prazo').value||'a definir'} meses. Condições financeiras, taxas e limites a definir entre as partes.`);
+  L.push(`Operação pretendida: ${backendOp(P)}. Valor pretendido: ${brl(valor)}. Prazo: ${$('pp_prazo').value||'a definir'} meses. Condições financeiras, taxas e limites a definir entre as partes.`);
   L.push('');
   L.push('5. GARANTIAS E CONTRAPARTIDAS OFERECIDAS');
   L.push(gar);
@@ -956,12 +992,14 @@ function gerar(){
   $('pp_doc').value=L.join('\n');
 }
 $('pp_gen').addEventListener('click',()=>{gerar();toast('Rascunho gerado. Revise e edite o texto.');});
+function applyAdmin(){document.body.classList.toggle('admin',admin);$('adm_toggle').checked=admin;const cur=location.hash.slice(1);if(!admin&&(cur==='contexto'||cur==='acervo'))showTab('painel');}
+$('adm_toggle').addEventListener('change',()=>{admin=$('adm_toggle').checked;try{localStorage.setItem('plat_admin',admin?'1':'0')}catch(e){}applyAdmin();if(!admin){document.querySelectorAll('.tab.on').forEach(s=>{if(s.id==='tab-contexto'||s.id==='tab-acervo')showTab('painel')});}});
 $('pp_copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('pp_doc').value);$('pp_msg').textContent='Copiado.';}catch(e){$('pp_msg').textContent='Não foi possível copiar. Selecione o texto e use Ctrl + C.';}
   setTimeout(()=>$('pp_msg').textContent='',2500);
 });
 
-renderSrc();renderPipe();renderAcervo();renderCtr();drawDash();gerar();
+renderSrc();renderParts();renderPipe();renderAcervo();renderCtr();drawDash();applyRules();gerar();applyAdmin();
 showTab(location.hash.slice(1));
 })();
 </script>
