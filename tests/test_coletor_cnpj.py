@@ -43,5 +43,26 @@ class T(unittest.TestCase):
             c.main([CNPJ, "--db", db, "--desde", "2026-01-01", "--ate", "2026-01-31", "--pausa", "0", "--so-matriz", "--sem-cadastro"])
             self.assertEqual(con.execute("select count(*) from contratos").fetchone()[0], 2)
 
+    def test_busca_por_nome(self):
+        self.assertEqual(c.normalizar("Estratégica  Engenharia Ltda."), "ESTRATEGICA ENGENHARIA LTDA")
+        item = {"niFornecedor": "00000000000191", "nomeRazaoSocialFornecedor": "CONSORCIO ESTRATEGICA - PROSUL"}
+        self.assertTrue(c.casa_fornecedor(item, CNPJ, False, ["ESTRATEGICA"]))
+        self.assertFalse(c.casa_fornecedor(item, CNPJ, False, []))
+        self.assertFalse(c.casa_fornecedor({"niFornecedor": CNPJ, "nomeRazaoSocialFornecedor": "X"}, CNPJ, False, ["ESTRATEGICA"], so_nome=True))
+
+    def test_fluxo_por_nome(self):
+        def fake(url, **kw):
+            return {"totalPaginas": 1, "data": [{"numeroControlePNCP": "N-1", "niFornecedor": "00000000000191",
+                    "nomeRazaoSocialFornecedor": "CONSORCIO ESTRATEGICA - PROSUL", "valorGlobal": 7,
+                    "orgaoEntidade": {"cnpj": "1", "razaoSocial": "INFRA"}, "unidadeOrgao": {"ufSigla": "PE"}}]}
+        c.http_get_json = fake
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            c.main([CNPJ, "--db", "n.db", "--sem-cadastro", "--desde", "2026-01-01", "--ate", "2026-01-31",
+                    "--pausa", "0", "--nome", "Estratégica", "--csv"])
+            con = sqlite3.connect("n.db")
+            self.assertEqual(con.execute("select count(*) from contratos").fetchone()[0], 1)
+            self.assertIn("INFRA", open("contratos.csv", encoding="utf-8-sig").read())
+
 if __name__ == "__main__":
     unittest.main()

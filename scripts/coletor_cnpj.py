@@ -27,6 +27,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -81,6 +82,11 @@ def cnpj_valido(cnpj):
     d1 = dv(c[:12])
     d2 = dv(c[:12] + d1)
     return c[12:] == d1 + d2
+
+
+def normalizar(t):
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode()
+    return " ".join(re.sub(r"[^A-Z0-9 ]", " ", t.upper()).split())
 
 
 def agora():
@@ -162,9 +168,13 @@ def salvar_cadastro(con, cnpj, d):
 
 
 # ---------- contratos (PNCP) ----------
-def casa_fornecedor(ni, cnpj, so_matriz):
-    ni = limpar(ni)
-    return ni == cnpj if so_matriz else ni[:8] == cnpj[:8]
+def casa_fornecedor(c, cnpj, so_matriz, nomes=(), so_nome=False):
+    """True se o contrato é do CNPJ (ou raiz) ou se a razão social contém um dos nomes."""
+    ni = limpar(c.get("niFornecedor"))
+    por_cnpj = (ni == cnpj if so_matriz else ni[:8] == cnpj[:8]) and not so_nome
+    nome_forn = normalizar(c.get("nomeRazaoSocialFornecedor"))
+    por_nome = any(n and n in nome_forn for n in nomes)
+    return por_cnpj or por_nome
 
 
 def salvar_contrato(con, c):
@@ -181,7 +191,7 @@ def salvar_contrato(con, c):
     )
 
 
-def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz, debug=False):
+def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz, debug=False, nomes=(), so_nome=False):
     achados = 0
     for j_ini, j_fim in janelas_mensais(ini, fim):
         for orgao in (orgaos or [None]):
@@ -207,9 +217,11 @@ def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz, de
                     break
                 total_paginas = int(resp.get("totalPaginas") or 1)
                 for c in resp.get("data") or []:
-                    if casa_fornecedor(c.get("niFornecedor"), cnpj, so_matriz):
+                    if casa_fornecedor(c, cnpj, so_matriz, nomes, so_nome):
                         salvar_contrato(con, c)
                         achados += 1
+                        log(f"  >>> ENCONTRADO: {c.get('nomeRazaoSocialFornecedor')} | "
+                            f"{(c.get('orgaoEntidade') or {}).get('razaoSocial')} | R$ {c.get('valorGlobal')}")
                 con.commit()
                 pagina += 1
                 time.sleep(pausa)
@@ -218,25 +230,41 @@ def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz, de
 
 
 # ---------- saída ----------
-def exportar_csv(con, cnpj, caminho):
+def _filtro(con):
+    con.create_function("norm", 1, normalizar)
+
+
+def _cond_nome(nomes):
+    return " OR ".join(["norm(fornecedor) LIKE ?"] * len(nomes)) if nomes else "0"
+
+
+def _args_nome(nomes):
+    return [f"%{n}%" for n in nomes]
+
+
+def exportar_csv(con, cnpj, caminho, nomes=()):
+    _filtro(con)
     cur = con.execute(
         """SELECT numero_controle_pncp, fornecedor, orgao_nome, uf, objeto, valor_global,
                   data_assinatura, vigencia_inicio, vigencia_fim FROM contratos
-           WHERE cnpj_raiz=? ORDER BY data_assinatura DESC""", (cnpj[:8],))
+           WHERE cnpj_raiz=? OR """ + _cond_nome(nomes) + """ ORDER BY data_assinatura DESC""",
+        (cnpj[:8], *_args_nome(nomes)))
     with open(caminho, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow([d[0] for d in cur.description])
         w.writerows(cur.fetchall())
 
 
-def resumo(con, cnpj):
+def resumo(con, cnpj, nomes=()):
+    _filtro(con)
     e = con.execute("SELECT razao_social, situacao, data_abertura, uf FROM empresa WHERE cnpj=?", (cnpj,)).fetchone()
     print("\n== Empresa ==")
     print(e if e else "(sem cadastro coletado)")
     print("\n== Contratos por órgão ==")
     for org, uf, n, tot in con.execute(
             """SELECT orgao_nome, uf, COUNT(*), SUM(valor_global) FROM contratos
-               WHERE cnpj_raiz=? GROUP BY orgao_nome, uf ORDER BY SUM(valor_global) DESC""", (cnpj[:8],)):
+               WHERE cnpj_raiz=? OR """ + _cond_nome(nomes) + """ GROUP BY orgao_nome, uf ORDER BY SUM(valor_global) DESC""",
+            (cnpj[:8], *_args_nome(nomes))):
         print(f"{org} ({uf}): {n} contrato(s), R$ {tot or 0:,.2f}")
 
 
@@ -253,6 +281,8 @@ def main(argv=None):
     ap.add_argument("--sem-cadastro", action="store_true")
     ap.add_argument("--sem-contratos", action="store_true")
     ap.add_argument("--csv", action="store_true", help="exporta contratos.csv")
+    ap.add_argument("--nome", action="append", default=[], help="trecho da razão social do fornecedor (repetível)")
+    ap.add_argument("--so-nome", action="store_true", help="casar apenas pelo nome, ignorando o CNPJ")
     ap.add_argument("--debug", action="store_true", help="mostra URL, totais e exemplos da resposta do PNCP")
     a = ap.parse_args(argv)
 
@@ -261,6 +291,7 @@ def main(argv=None):
         sys.exit(f"CNPJ inválido: {a.cnpj}")
     ini, fim = date.fromisoformat(a.desde), date.fromisoformat(a.ate)
     orgaos = [limpar(o) for o in a.orgao]
+    nomes = [normalizar(n) for n in a.nome]
 
     con = sqlite3.connect(a.db)
     con.executescript(SCHEMA)
@@ -276,12 +307,12 @@ def main(argv=None):
         if not orgaos:
             log("Aviso: sem --orgao o script varre todos os contratos do período. Pode demorar muito.")
         log("Coletando contratos (PNCP)...")
-        n = coletar_contratos(con, cnpj, ini, fim, orgaos, a.tamanho_pagina, a.pausa, a.so_matriz, a.debug)
+        n = coletar_contratos(con, cnpj, ini, fim, orgaos, a.tamanho_pagina, a.pausa, a.so_matriz, a.debug, nomes, a.so_nome)
         log(f"{n} contrato(s) encontrado(s).")
     if a.csv:
-        exportar_csv(con, cnpj, "contratos.csv")
+        exportar_csv(con, cnpj, "contratos.csv", nomes)
         log("contratos.csv gravado.")
-    resumo(con, cnpj)
+    resumo(con, cnpj, nomes)
     con.close()
 
 
