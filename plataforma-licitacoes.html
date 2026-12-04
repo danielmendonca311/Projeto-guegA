@@ -570,7 +570,7 @@ body.admin .adm-block{display:block}
     <p id="sd_dest" class="hint" style="margin:0 0 6px"></p>
     <div class="stepper" id="sd_steps"></div>
     <label class="toggle" style="flex-direction:row;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="sd_ok" style="width:auto"> Revisei o texto e autorizo o envio</label>
-    <div class="row-actions"><button class="pri big" id="sd_go">Enviar ao escritório</button><button class="big" id="sd_mail">Abrir no meu e-mail</button><button class="big" id="sd_dl">Baixar pacote (.json)</button></div>
+    <div class="row-actions"><button class="pri big" id="sd_go">Enviar ao escritório</button><button class="big" id="sd_mail">Abrir no meu e-mail</button></div>
     <p id="sd_msg" class="hint"></p>
     <h3>Últimos envios</h3><div id="sd_log"></div>
     <div class="adm-block"><button id="sd_sim">Simular retorno do escritório (só equipe)</button></div>
@@ -1384,9 +1384,6 @@ $('sd_mail').addEventListener('click',()=>{
   const pk=pacote(),body=pk.texto.slice(0,6000);
   const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(jur.email||'')+'?subject='+encodeURIComponent(pk.assunto)+'&body='+encodeURIComponent(body);
   document.body.appendChild(a);a.click();a.remove();if(!jur.email)toast('E-mail do escritório não cadastrado. Preencha o destinatário no seu e-mail.');
-});
-$('sd_dl').addEventListener('click',()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pacote(),null,2)],{type:'application/json'}));a.download='peticao-pacote.json';document.body.appendChild(a);a.click();a.remove();
 });
 $('sd_sim').addEventListener('click',()=>{if(!envios.length){toast('Envie primeiro.');return;}envios[0].step=Math.min(4,envios[0].step+1);envios[0].status=STEPS[envios[0].step]+' (simulado)';store.set('envios',envios.map(e=>Object.assign({},e,{pk:undefined})));renderEnv();});
 renderEnv();
