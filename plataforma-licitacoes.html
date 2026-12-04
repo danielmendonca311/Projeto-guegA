@@ -589,7 +589,7 @@ details.det{border-radius:6px}
 <!-- ============ CONSULTAR (RAG) ============ -->
 <section id="tab-consultar" class="tab">
 <div class="wrap">
-  <div class="helper">Pergunte sobre licitações e mercado. A resposta vem da nossa base de conhecimento e mostra a fonte. Clique em uma sugestão ou escreva a sua pergunta.</div>
+  <div class="helper">Pergunte sobre licitações, mercado e sobre os seus próprios dados (contratos, licitações em andamento e decisões anteriores). A resposta reúne o que a plataforma já sabe e mostra a fonte. Clique em uma sugestão ou escreva a sua pergunta.</div>
   <div class="card">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="kb_q" placeholder="Ex.: qual o limite da garantia de execução?" style="flex:1;min-width:240px;font-size:17px"><button class="pri big" id="kb_go">Perguntar</button></div>
     <div class="chips" id="kb_chips"></div>
@@ -1316,7 +1316,7 @@ function renderSimple(){
   $('reg2').onclick=()=>$('reg').click();
   $('to_pet').onclick=()=>{try{location.hash='proposta'}catch(e){}showTab('proposta');};
 }
-window.__onCalc=renderSimple;
+window.__onCalc=function(){renderSimple();if(window.__ctxBox)window.__ctxBox();};
 
 /* ---------- visuais ---------- */
 function gauge(v,label,sub,cls){v=clamp(v,0,100);const r=34,c=2*Math.PI*r,col=cls==='ok'?'var(--ok)':cls==='warn'?'var(--warn)':'var(--bad)';
@@ -1368,10 +1368,10 @@ const KBX=[
 {id:32,cat:'plataforma',tit:'O que significa a nota geral e o veredito',tags:'nota geral veredito disputar cuidado nao disputar score pesos',res:'A nota geral (0 a 100) soma sete critérios com pesos. Disputar exige nota 70 ou mais e lucro na meta.',txt:'Pesos: chance 20, lucro 25, capacidade 15, investimento 10, prazo 15, riscos 15. Entre 50 e 70, ou com pendências, o veredito é «com cuidado». Impedimentos levam a «não disputar». A decisão final é sempre humana.',src:'Modelo da plataforma'}
 ];
 
-const CAT={lei:['','Lei'],mercado:['','Mercado'],empresa:['','Empresa'],plataforma:['','Plataforma']};
-const KB_Q=['Qual o limite da garantia de execução?','Quando devo formar consórcio?','Qual o desconto máximo sem risco de inexequível?','Quanto tempo tenho para impugnar o edital?','Como a plataforma calcula a chance de ganhar?','Quais os riscos em contratos de supervisão?'];
+const CAT={lei:['','Lei'],mercado:['','Mercado'],empresa:['','Empresa'],plataforma:['','Plataforma'],dados:['','Seus dados']};
+const KB_Q=['Qual o limite da garantia de execução?','Quando devo formar consórcio?','Qual o desconto máximo sem risco de inexequível?','Quanto tempo tenho para impugnar o edital?','Como a plataforma calcula a chance de ganhar?','Quais os riscos em contratos de supervisão?','Já temos contratos com o DNIT?','Por que decidimos não disputar licitações antes?','Quais licitações em andamento têm maior chance?'];
 let kbCat='todos';
-const kbAll=()=>KBX.concat(store.get('kbx',[]).map((x,i)=>Object.assign({id:1000+i,tags:'',res:x.txt.slice(0,140),src:'Adicionado pela equipe'},x)));
+const kbAll=()=>KBX.concat(platDocs()).concat(store.get('kbx',[]).map((x,i)=>Object.assign({id:1000+i,tags:'',res:x.txt.slice(0,140),src:'Adicionado pela equipe'},x)));
 function kbSearch(q){
   const tk=s=>tok(s).map(w=>w.slice(0,6));
   const docs=kbAll().filter(d=>kbCat==='todos'||d.cat===kbCat).map(d=>({d,t:tk([d.tit,d.tit,d.tags,d.res,d.txt].join(' '))}));
@@ -1390,7 +1390,7 @@ function showAns(h,others){
    <h2 style="margin:10px 0 0;font-size:17px">${esc(d.tit)}</h2><div class="res">${esc(d.res)}</div>
    <p style="margin:0 0 8px;font-size:15px;color:var(--ink)">${esc(d.txt)}</p>
    <div class="hint" style="margin:0"> Fonte: ${esc(d.src)}</div></div>
-   ${others.length?`<h3>Veja também</h3><div class="chips">${others.map(o=>`<button class="chip" data-kb="${o.d.id}">${(CAT[o.d.cat]||[''])[0]} ${esc(o.d.tit)}</button>`).join('')}</div>`:''}
+   ${others.length?`<h3>Também relevante</h3>${others.map(o=>`<div class="hit"><div class="m">${esc((CAT[o.d.cat]||['',''])[1])} · ${esc(o.d.src)}</div><b>${esc(o.d.tit)}</b><div style="font-size:13.5px;margin-top:2px">${esc(o.d.res)}</div></div>`).join('')}`:''}
    <p class="hint">Resumo informativo para apoio à decisão. Confirme no texto oficial do edital e da lei. Não substitui parecer jurídico.</p>`;
 }
 function kbAsk(q){
@@ -1419,6 +1419,44 @@ $('kbx_add').addEventListener('click',()=>{
   const l=store.get('kbx',[]);l.push({cat:$('kbx_c').value,tit:t,txt:x,tags:t});store.set('kbx',l);
   $('kbx_t').value='';$('kbx_x').value='';renderKb();toast('Conhecimento adicionado à base.');
 });
+
+/* ---------- dados da plataforma como fonte do RAG ---------- */
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function platDocs(){
+  const o=[];
+  try{
+   ctr.forEach((c,i)=>o.push({id:'c'+i,cat:'dados',tit:'Contrato: '+c.orgao,tags:'contrato contratos acervo ganhamos temos referencia',res:`${c.orgao}: ${c.objeto||'objeto a detalhar'}. Valor ${brl(c.valor)}. ${c.data||''}`,txt:`Contrato cadastrado em Dados da empresa. ${c.objeto||''} Valor ${brl(c.valor)}. ${c.data||''}`,src:'Dados da empresa (contratos)'}));
+   pipe.forEach((r,i)=>o.push({id:'p'+i,cat:'dados',tit:'Licitação: '+r.nome,tags:'licitacao andamento painel chance lucro decisao pipeline',res:`${r.orgao}, R$ ${fmt1(r.valor)} mi. Decisão: ${r.dec}. Chance ${Math.round(r.prob)}% e lucro ${fmt1(r.margem)}%.`,txt:`Licitação em andamento no painel: ${r.nome}, órgão ${r.orgao}, valor R$ ${fmt1(r.valor)} mi, chance ${Math.round(r.prob)}%, lucro esperado ${fmt1(r.margem)}%, decisão atual: ${r.dec}.`,src:'Painel de licitações'}));
+   if(cx.src[6].on)acervo.forEach((a,i)=>o.push({id:'a'+i,cat:'dados',tit:'Decisão anterior: '+a.objeto,tags:'decisao anterior historico acervo disputar motivo resultado ganhou perdeu',res:`${a.decisao}. ${a.motivo} Resultado: ${a.resultado}.`,txt:`${a.orgao}, ${a.data}. Decisão: ${a.decisao}. Motivo: ${a.motivo} Resultado: ${a.resultado}.`,src:'Acervo de decisões'}));
+   const R=window.__res;if(R)o.push({id:'r0',cat:'dados',tit:'Análise em andamento: '+$('nome').value,tags:'analise atual andamento veredito disputar chance lucro',res:R.txt.split('\n').slice(0,2).join(' ').slice(0,200),txt:R.txt.replace(/\n/g,' '),src:'Análise de licitação (tela atual)'});
+  }catch(e){}
+  return o;
+}
+function ctxHtml(){
+  const R=window.__res;if(!R)return '';
+  const {P,m,invest,caixa}=R;
+  const org=nrm($('orgao').value),rows=[];
+  const same=ctr.filter(c=>org.length>=3&&(nrm(c.orgao).includes(org)||org.includes(nrm(c.orgao))&&nrm(c.orgao).length>=3));
+  rows.push(['Seus contratos',same.length?`${same.length} contrato(s) com este órgão, somando ${brl(same.reduce((s,c)=>s+(+c.valor||0),0))}. Acervo e relacionamento a favor.`:'Nenhum contrato cadastrado com este órgão. Sem histórico de relacionamento na base.']);
+  const pp=pipe.filter(r=>org.length>=3&&(nrm(r.orgao).includes(org)||org.includes(nrm(r.orgao))&&nrm(r.orgao).length>=3));
+  if(pp.length)rows.push(['Painel',`${pp.length} licitação(ões) em andamento com este órgão (R$ ${fmt1(pp.reduce((s,r)=>s+r.valor,0))} mi). Avalie a carga de equipe e de caixa.`]);
+  const sim=search($('nome').value+' '+$('orgao').value,3,cx.sim||0).filter(x=>x.kind==='ac');
+  if(sim.length){const ws=sim.map(x=>acervo[x.i]);rows.push(['Decisões anteriores',ws.map(a=>`${a.objeto} (${a.orgao}): ${a.decisao}, resultado ${a.resultado}. ${a.motivo}`).join(' | ')]);}
+  else rows.push(['Decisões anteriores','Nenhum caso parecido no acervo.']);
+  const ids=[];
+  if(P.wT>0)ids.push(4,21);
+  if(P.maxDesc>0.25||(+$('desc').value||0)>25)ids.push(5);
+  if(P.dias>90)ids.push(24,17);
+  if(R.sC<70)ids.push(10,20);
+  if(P.meses>12)ids.push(14);
+  if(invest>caixa)ids.push(31);
+  if(P.nComp>8)ids.push(29);
+  [...new Set(ids)].slice(0,4).forEach(id=>{const k=KBX.find(x=>x.id===id);if(k)rows.push(['Base de conhecimento: '+k.tit,k.res+' ('+k.src+')']);});
+  const isNo=/N[ÃA]O/.test(R.txt),isCond=/CONDI/.test(R.txt);
+  const lead=`A análise indica <b>${isNo?'não disputar':isCond?'disputar com cuidado':'disputar'}</b>. Abaixo, o que a plataforma já sabe sobre este caso. A decisão final é sua.`;
+  return `<div class="card"><h2 style="margin-bottom:6px">Contexto para decidir</h2><p class="hint" style="margin:0 0 8px">${lead}</p>${rows.map(r=>`<div class="hit"><div class="m">${esc(r[0])}</div><div style="font-size:13.5px;margin-top:2px">${esc(r[1])}</div></div>`).join('')}<div class="row-actions"><button id="ctx_ask">Perguntar mais na base de conhecimento</button></div></div>`;
+}
+window.__ctxBox=function(){const o=$('simple_out');if(!o)return;o.insertAdjacentHTML('beforeend',ctxHtml());const b=$('ctx_ask');if(b)b.onclick=()=>{try{location.hash='consultar'}catch(e){}showTab('consultar');};};
 renderKb();
 
 /* ---------- escritório jurídico parceiro ---------- */
