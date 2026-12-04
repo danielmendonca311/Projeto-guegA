@@ -181,7 +181,7 @@ def salvar_contrato(con, c):
     )
 
 
-def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz):
+def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz, debug=False):
     achados = 0
     for j_ini, j_fim in janelas_mensais(ini, fim):
         for orgao in (orgaos or [None]):
@@ -191,7 +191,18 @@ def coletar_contratos(con, cnpj, ini, fim, orgaos, tamanho, pausa, so_matriz):
                           "pagina": pagina, "tamanhoPagina": tamanho}
                 if orgao:
                     params["cnpjOrgao"] = orgao
-                resp = http_get_json(PNCP_CONTRATOS + "?" + urllib.parse.urlencode(params))
+                url = PNCP_CONTRATOS + "?" + urllib.parse.urlencode(params)
+                resp = http_get_json(url)
+                if debug:
+                    log(f"  [debug] {url}")
+                    if not resp:
+                        log("  [debug] resposta vazia (sem contratos nesse filtro ou parâmetro recusado)")
+                    else:
+                        log(f"  [debug] totalRegistros={resp.get('totalRegistros')} totalPaginas={resp.get('totalPaginas')}")
+                        for it in (resp.get("data") or [])[:3]:
+                            log(f"  [debug] exemplo: fornecedor={it.get('niFornecedor')} "
+                                f"{it.get('nomeRazaoSocialFornecedor')} valor={it.get('valorGlobal')} "
+                                f"assinatura={it.get('dataAssinatura')}")
                 if not resp:
                     break
                 total_paginas = int(resp.get("totalPaginas") or 1)
@@ -242,6 +253,7 @@ def main(argv=None):
     ap.add_argument("--sem-cadastro", action="store_true")
     ap.add_argument("--sem-contratos", action="store_true")
     ap.add_argument("--csv", action="store_true", help="exporta contratos.csv")
+    ap.add_argument("--debug", action="store_true", help="mostra URL, totais e exemplos da resposta do PNCP")
     a = ap.parse_args(argv)
 
     cnpj = limpar(a.cnpj)
@@ -264,7 +276,7 @@ def main(argv=None):
         if not orgaos:
             log("Aviso: sem --orgao o script varre todos os contratos do período. Pode demorar muito.")
         log("Coletando contratos (PNCP)...")
-        n = coletar_contratos(con, cnpj, ini, fim, orgaos, a.tamanho_pagina, a.pausa, a.so_matriz)
+        n = coletar_contratos(con, cnpj, ini, fim, orgaos, a.tamanho_pagina, a.pausa, a.so_matriz, a.debug)
         log(f"{n} contrato(s) encontrado(s).")
     if a.csv:
         exportar_csv(con, cnpj, "contratos.csv")
