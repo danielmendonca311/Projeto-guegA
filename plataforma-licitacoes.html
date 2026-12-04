@@ -105,6 +105,40 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 body.admin .tabbtn.adm-only{display:inline-block}
 .admbar{display:none;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:13px}
 body.admin .admbar{display:block}
+body{font-size:16px}
+input,select{font-size:15px;padding:9px 11px}
+.helper{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+details.det{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0}
+details.det>summary{cursor:pointer;padding:14px 16px;font-weight:600}
+details.det[open]>summary{border-bottom:1px solid var(--line)}
+details.det .inner{padding:14px 16px}
+.big{font-size:16px;padding:12px 20px;font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px;align-items:start}
+@media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}}
+.stick{position:sticky;top:12px}
+@media (max-width:980px){.stick{position:static}}
+.sumline{font-size:19px;line-height:1.45;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .l{font-size:12px;color:var(--mut)}
+.tile .v{font-size:20px;font-weight:700}
+.tile .s{font-size:12px;color:var(--mut)}
+.lic{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mut);border-radius:12px;padding:12px 16px;margin:8px 0}
+.lic.ok{border-left-color:var(--ok)}.lic.warn{border-left-color:var(--warn)}.lic.bad{border-left-color:var(--bad)}
+.lic .nm{font-weight:600}.lic .sb{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;text-align:center}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+@media (max-width:640px){.lic{grid-template-columns:1fr}}
+.vbig{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px 18px;margin-bottom:6px}
+.vbig .ic{font-size:40px;font-weight:800;line-height:1;width:48px;text-align:center}
+.vbig .t{font-size:22px;font-weight:800}
+.vbig .s{font-size:14px}
+.q{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.q .d{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--card);font-size:15px}
+.q .d.ok{background:var(--ok)}.q .d.warn{background:var(--warn)}.q .d.bad{background:var(--bad)}
+.q small{display:block;color:var(--mut);font-size:12px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .foot{max-width:1280px;margin:0 auto;padding:8px 24px 28px;font-size:12px;color:var(--mut)}
 .foot label{flex-direction:row;align-items:center;gap:8px;font-size:12px}
 .foot input{width:auto}
@@ -115,9 +149,9 @@ body.admin .admbar{display:block}
   <div class="brand"><b>Plataforma de Inteligência em Licitações</b><span>Protótipo editável · Consultoria e supervisão</span></div>
   <div id="admbar" class="admbar">Modo administrador: simula o back-end. Contexto, IA (RAG), acervo e direcionamento de parcerias <b>não aparecem para os usuários</b>.</div>
   <div class="tabs" role="tablist">
-    <button class="tabbtn" role="tab" data-tab="painel">Painel</button>
-    <button class="tabbtn" role="tab" data-tab="analise">Nova análise</button>
-    <button class="tabbtn" role="tab" data-tab="empresa">Empresa e contratos</button>
+    <button class="tabbtn" role="tab" data-tab="painel">Início</button>
+    <button class="tabbtn" role="tab" data-tab="analise">Analisar licitação</button>
+    <button class="tabbtn" role="tab" data-tab="empresa">Empresa</button>
     <button class="tabbtn adm-only" role="tab" data-tab="contexto">Back-end: contexto e IA</button>
     <button class="tabbtn adm-only" role="tab" data-tab="acervo">Back-end: acervo de decisões</button>
     <button class="tabbtn" role="tab" data-tab="proposta">Petição</button>
@@ -127,30 +161,77 @@ body.admin .admbar{display:block}
 <!-- ============ PAINEL ============ -->
 <section id="tab-painel" class="tab">
 <div class="wrap">
-  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Dashboard <b>ilustrativo</b>: todos os dados são fictícios e editáveis. Altere a tabela de baixo e os gráficos se atualizam.</div>
-  <div class="kpis" id="kpis"></div>
-  <div class="dgrid">
-    <div class="card"><h2 style="margin-bottom:4px">Onde focar: chance de vitória × margem</h2><div id="scatter"></div></div>
-    <div class="card">
-      <h2 style="margin-bottom:4px">Pipeline por órgão</h2><div id="orgbars"></div>
-      <h2 style="margin:18px 0 4px">Decisões no funil</h2><div id="stack"></div>
+  <div class="helper"><b>Início.</b> Veja, de uma vez, quais licitações valem a pena. <b>Verde</b> = disputar. <b>Amarelo</b> = disputar com cuidado. <b>Vermelho</b> = não disputar. Os dados abaixo são exemplos.</div>
+  <p id="home_sum" class="sumline"></p>
+  <div id="home_tiles" class="tiles4"></div>
+  <h2 style="margin:18px 0 6px">Licitações em andamento</h2>
+  <div id="home_cards"></div>
+  <p><button class="pri big" id="home_new">+ Analisar uma nova licitação</button></p>
+  <details class="det"><summary>Ver gráficos</summary><div class="inner">
+    <div class="kpis" id="kpis"></div>
+    <div class="dgrid">
+      <div class="card"><h2 style="margin-bottom:4px">Onde vale a pena focar</h2><div id="scatter"></div></div>
+      <div class="card">
+        <h2 style="margin-bottom:4px">Valor por órgão</h2><div id="orgbars"></div>
+        <h2 style="margin:18px 0 4px">Quantas em cada decisão</h2><div id="stack"></div>
+      </div>
     </div>
-  </div>
-  <div class="card">
-    <h2>Funil de licitações (editável)</h2>
+  </div></details>
+  <details class="det"><summary>Editar a lista de licitações</summary><div class="inner">
     <div class="tbl-scroll"><table>
-      <thead><tr><th>#</th><th>Edital / objeto</th><th>Órgão</th><th>Valor (R$ mi)</th><th>Chance (%)</th><th>Margem (%)</th><th>Decisão</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>Licitação</th><th>Órgão</th><th>Valor (R$ mi)</th><th>Chance (%)</th><th>Lucro (%)</th><th>Decisão</th><th></th></tr></thead>
       <tbody id="pipe"></tbody>
     </table></div>
     <div class="row-actions"><button id="addPipe">+ Adicionar licitação</button></div>
-  </div>
+  </div></details>
 </div>
 </section>
 
 <!-- ============ ANÁLISE ============ -->
 <section id="tab-analise" class="tab">
-<div class="wrap" style="padding-bottom:0"><div class="note" style="margin:0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Os valores preenchidos são <b>fictícios</b>. A probabilidade de vitória usa uma regra heurística e precisa ser calibrada com o histórico real. Use "Salvar análise" para guardar a decisão.</div></div>
-<main>
+<div class="wrap">
+  <div class="helper"><b>Analisar licitação.</b> Responda as perguntas ao lado. O resultado aparece na hora, à direita. Os números são exemplos: troque pelos seus.</div>
+  <div class="split">
+  <div>
+    <div class="card" id="simple">
+      <h2>1. Sobre a licitação</h2>
+      <div class="grid">
+        <label>Nome da licitação<input id="s_nome" type="text"></label>
+        <label>Órgão<input id="s_orgao" type="text"></label>
+        <label>Valor do edital (milhões de R$)<input id="s_valor" type="number" step="0.1"></label>
+        <label>Duração (meses)<input id="s_meses" type="number"></label>
+        <label>Como será julgada?
+          <select id="s_crit"><option value="menor">Só pelo menor preço</option><option value="tec" selected>Nota técnica e preço</option></select></label>
+        <label id="s_notaw">Nossa nota técnica esperada (0 a 100)<input id="s_nota" type="number"></label>
+      </div>
+      <h2 style="margin-top:20px">2. Dinheiro</h2>
+      <div class="grid">
+        <label>Quanto vai custar para executar (milhões de R$)<input id="s_custo" type="number" step="0.1"></label>
+        <label>Desconto que pretende dar (%)<input id="s_desc" type="number" step="0.5"></label>
+        <label>Dinheiro disponível para sustentar o contrato (milhões de R$)<input id="s_caixa" type="number" step="0.1"></label>
+        <label>Dias até o dinheiro entrar (da medição ao pagamento)<input id="s_pagto" type="number"></label>
+      </div>
+      <h2 style="margin-top:20px">3. Concorrência</h2>
+      <div class="grid">
+        <label>Quantos concorrentes você espera?<input id="s_ncomp" type="number"></label>
+      </div>
+      <h2 style="margin-top:20px">4. Equipe e riscos</h2>
+      <div class="grid">
+        <label>A equipe está pronta?
+          <select id="s_equipe"><option value="1">Sim</option><option value="0.6" selected>Em parte</option><option value="0.2">Não</option></select></label>
+        <label>Temos os atestados e o acervo exigidos?
+          <select id="s_acervo"><option value="1">Sim</option><option value="0.5" selected>Em parte</option><option value="0">Não</option></select></label>
+        <label>Risco do contrato (reajuste, atraso de pagamento, escopo)
+          <select id="s_risco"><option value="0">Baixo</option><option value="1" selected>Médio</option><option value="2">Alto</option></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="stick" id="simple_out"></div>
+  </div>
+  <details class="det" id="detalhe"><summary>Modo detalhado (para quem entende de custos)</summary>
+    <div class="inner" style="padding:0">
+    <div class="note" style="margin:14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Use só se precisar ajustar equipe por perfil, impostos, garantias e riscos item a item. Ao mexer no modo simples de novo, as respostas simples valem de novo. A probabilidade de vitória é uma estimativa e precisa ser calibrada com o histórico real.</div>
+    <main>
 <div>
 
 <section class="card">
@@ -170,7 +251,7 @@ body.admin .admbar{display:block}
   <h2><span class="n">1</span>Probabilidade de vencer</h2>
   <div class="grid">
     <label>Taxa histórica de vitória (%)<input id="base" type="number" value="22.8" step="0.1"></label>
-    <label>Nº de concorrentes (se a lista do bloco 3 estiver vazia)<input id="ncomp" type="number" value="6"></label>
+    <label>Nº de concorrentes (vale o maior entre este número e a lista do bloco 3)<input id="ncomp" type="number" value="6"></label>
     <label>Aderência do escopo e do acervo ao edital (0–100)<input id="ader" type="number" value="75"></label>
     <label>Nota técnica esperada nossa (0–100)<input id="nota" type="number" value="90"></label>
     <label>Nota técnica mediana dos concorrentes (0–100)<input id="notamed" type="number" value="88"></label>
@@ -277,12 +358,15 @@ body.admin .admbar{display:block}
   </div>
 </aside>
 </main>
+    </div>
+  </details>
+</div>
 </section>
-
 
 <!-- ============ EMPRESA ============ -->
 <section id="tab-empresa" class="tab">
 <div class="wrap">
+  <div class="helper"><b>Empresa.</b> Os dados e os contratos da empresa. Eles alimentam a petição. Confira antes de usar.</div>
   <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Dados públicos da empresa coletados por CNPJ (BrasilAPI e PNCP) e levantamento em fontes abertas. <b>A validar</b> na Receita Federal e no PNCP. Importe o <b>contratos.csv</b> gerado pelo coletor para ampliar a lista. A consulta ao vivo roda no sistema da empresa (backend), não nesta página.</div>
   <div class="twocol">
     <div class="card">
@@ -403,6 +487,7 @@ body.admin .admbar{display:block}
 <!-- ============ PROPOSTA ============ -->
 <section id="tab-proposta" class="tab">
 <div class="wrap">
+  <div class="helper"><b>Petição.</b> Três passos: <b>1</b> diga para quem é, <b>2</b> marque os contratos, <b>3</b> clique em "Gerar rascunho". O texto aparece ao lado e você pode editar.</div>
   <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Monta o <b>rascunho da petição</b> com os dados da plataforma: empresa, contratos, capital de giro e prazos de recebimento. Todo o texto é editável. Não é peça jurídica: revisar antes de enviar.</div>
   <div class="twocol">
     <div class="card">
@@ -416,15 +501,14 @@ body.admin .admbar{display:block}
       </div>
       <h3>Contratos de referência</h3>
       <div id="pp_sel"></div>
-      <h3>Garantias e contrapartidas oferecidas</h3>
-      <div id="pp_gar"></div>
-      <label style="margin-top:12px">Observações adicionais<textarea id="pp_obs" rows="3"></textarea></label>
-      <div class="row-actions"><button id="pp_gen" class="pri">Gerar rascunho</button></div>
+      <details class="det"><summary>Garantias e observações (opcional)</summary><div class="inner"><div id="pp_gar"></div>
+      <label style="margin-top:12px">Observações adicionais<textarea id="pp_obs" rows="3"></textarea></label></div></details>
+      <div class="row-actions"><button id="pp_gen" class="pri big">Gerar rascunho</button></div>
     </div>
     <div class="card">
       <h2>Rascunho (editável)</h2>
       <textarea id="pp_doc" rows="30" style="min-height:520px;font-size:13px"></textarea>
-      <div class="row-actions"><button id="pp_copy" class="pri">Copiar texto</button><span id="pp_msg" class="muted" style="align-self:center;font-size:12px"></span></div>
+      <div class="row-actions"><button id="pp_copy" class="pri big">Copiar texto</button><span id="pp_msg" class="muted" style="align-self:center;font-size:12px"></span></div>
     </div>
   </div>
 </div>
@@ -542,7 +626,7 @@ function params(){
   const maxDesc = valid.length? Math.max(...valid.map(c=>c.desc))/100 : 0;
   const meses=Math.max(1,num('meses'));
   const pessoal=team.reduce((s,r)=>s+r.q*r.m*r.c,0);
-  const custo=pessoal+num('despMes')*meses+num('subc');
+  const custo=(window.__custoSimples>0)?window.__custoSimples:pessoal+num('despMes')*meses+num('subc');
   const dias = num('dmed')+num('dpag')+num('datr');
   const capGiro = custo/meses*(dias/30+num('mobMeses'));
   let sw=0, ss=0;
@@ -553,7 +637,7 @@ function params(){
     imp:num('imp')/100,oh:num('oh')/100,alvo:num('alvo')/100,
     gar:num('gar')/100,prem:num('prem')/100,
     base:clamp(num('base')/100,0.02,0.9),
-    nComp: valid.length||num('ncomp'), comps:valid, avgTaxa, maxDesc,
+    nComp: Math.max(valid.length,num('ncomp')), comps:valid, avgTaxa, maxDesc,
     ader:num('ader'), descmed:num('descmed'), rel:+$('rel').value, reg:+$('reg').value,
     dias, capGiro, fin: capGiro*(num('taxa')/100)*meses,
     prov: custo*0.06*riskFrac, riskFrac
@@ -658,6 +742,8 @@ function calc(){
     `Investimento inicial: ${brl(invest)} | Ciclo de recebimento: ${P.dias} dias`,
     ...blockers.map(b=>`IMPEDIMENTO: ${b}`), ...conds.map(c=>`CONDIÇÃO: ${c}`)
   ].join('\n');
+  window.__res={P,m,sP,sM,sC,sI,sPz,sR,total,txt,cls,blockers,conds,descMax,invest,roi,needStaff,d,caixa};
+  if(window.__onCalc)window.__onCalc();
 }
 
 document.addEventListener('input',e=>{ if(e.target.dataset.i===undefined && e.target.dataset.t===undefined) calc(); });
@@ -791,6 +877,7 @@ function drawDash(){
   const c={};DEC.forEach(d=>c[d]=pipe.filter(r=>r.dec===d).length);
   $('stack').innerHTML=`<div style="display:flex;gap:2px;height:34px;border-radius:8px;overflow:hidden">`+DEC.filter(d=>c[d]).map(d=>`<div style="flex:${c[d]};background:${COL[d]};color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;min-width:28px" title="${d}">${c[d]}</div>`).join('')+`</div>
    <div class="legend">${DEC.map(d=>`<span><b style="color:var(--ink)">${c[d]}</b> ${d==='Condições'?'Disputar com condições':d}</span>`).join('')}</div>`;
+renderHome();
 }
 
 /* ---------- acervo ---------- */
@@ -999,7 +1086,100 @@ $('pp_copy').addEventListener('click',async()=>{
   setTimeout(()=>$('pp_msg').textContent='',2500);
 });
 
-renderSrc();renderParts();renderPipe();renderAcervo();renderCtr();drawDash();applyRules();gerar();applyAdmin();
+
+/* ---------- início (resumo simples) ---------- */
+const DEC_UI={'Disputar':{cls:'ok',txt:'✓ DISPUTAR',ord:0},'Condições':{cls:'warn',txt:'! COM CUIDADO',ord:1},'Não disputar':{cls:'bad',txt:'✕ NÃO DISPUTAR',ord:2}};
+const chanceLbl=p=>p>=40?'Alta':p>=25?'Média':'Baixa';
+const mi=v=>(v<0?'−':'')+'R$ '+(Math.abs(v)/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi';
+function renderHome(){
+  if(!$('home_cards'))return;
+  const n=pipe.length,c={ok:0,warn:0,bad:0};pipe.forEach(r=>c[(DEC_UI[r.dec]||DEC_UI['Condições']).cls]++);
+  const tot=pipe.reduce((s,r)=>s+r.valor,0),exp=pipe.reduce((s,r)=>s+r.valor*r.prob/100,0),luc=pipe.reduce((s,r)=>s+r.valor*r.prob/100*r.margem/100,0);
+  $('home_sum').innerHTML=`Você tem <b>${n}</b> licitações. <b>${c.ok}</b> para disputar, <b>${c.warn}</b> com cuidado e <b>${c.bad}</b> que não valem a pena. Se tudo correr como previsto, devem entrar cerca de <b>R$ ${fmt1(exp)} mi</b> e sobrar cerca de <b>R$ ${fmt1(luc)} mi</b> de lucro.`;
+  $('home_tiles').innerHTML=[['Licitações',n,'em andamento'],['Valor somado','R$ '+fmt1(tot)+' mi','de todas'],['Deve entrar','R$ '+fmt1(exp)+' mi','valor × chance'],['Lucro provável','R$ '+fmt1(luc)+' mi','valor × chance × lucro']].map(k=>`<div class="tile"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  const order=pipe.map((r,i)=>({r,i})).sort((a,b)=>(DEC_UI[a.r.dec]||{ord:1}).ord-(DEC_UI[b.r.dec]||{ord:1}).ord||b.r.valor-a.r.valor);
+  $('home_cards').innerHTML=order.map(({r})=>{const u=DEC_UI[r.dec]||DEC_UI['Condições'];
+    return `<div class="lic ${u.cls}"><span class="badge ${u.cls}">${u.txt}</span><div><div class="nm">${esc(r.nome)}</div><div class="sb">${esc(r.orgao)} · R$ ${fmt1(r.valor)} mi</div></div><div class="sb" style="text-align:right">Chance <b>${chanceLbl(r.prob)}</b><br>Lucro ${fmt1(r.margem)}%</div></div>`;}).join('')||'<p class="hint">Nenhuma licitação. Use "Analisar uma nova licitação".</p>';
+}
+$('home_new').addEventListener('click',()=>{try{location.hash='analise'}catch(e){}showTab('analise');});
+
+/* ---------- analisar (modo simples) ---------- */
+const SIM=['s_nome','s_orgao','s_valor','s_meses','s_crit','s_nota','s_custo','s_desc','s_caixa','s_pagto','s_ncomp','s_equipe','s_acervo','s_risco'];
+function num_(id){return parseFloat($(id).value)||0;}
+function setv(id,v){$(id).value=v;}
+function applySimpleFill(){
+  const P=window.params?params():null;
+  $('s_nome').value=$('nome').value;$('s_orgao').value=$('orgao').value;
+  $('s_valor').value=num_('valor')/1e6;$('s_meses').value=num_('meses');
+  $('s_crit').value=$('crit').value==='0'?'menor':'tec';$('s_nota').value=num_('nota');
+  $('s_custo').value=P?+(P.custo/1e6).toFixed(2):0;$('s_desc').value=num_('desc');
+  $('s_caixa').value=num_('caixa')/1e6;$('s_pagto').value=num_('dmed')+num_('dpag')+num_('datr');
+  $('s_ncomp').value=num_('ncomp');$('s_notaw').style.display=$('s_crit').value==='tec'?'':'none';
+}
+function applySimple(){
+  const sv=id=>parseFloat($(id).value)||0;
+  setv('nome',$('s_nome').value);setv('orgao',$('s_orgao').value);
+  setv('valor',Math.round(sv('s_valor')*1e6));setv('meses',sv('s_meses')||1);
+  setv('crit',$('s_crit').value==='menor'?'0':'0.7');setv('nota',sv('s_nota'));
+  $('s_notaw').style.display=$('s_crit').value==='tec'?'':'none';
+  window.__custoSimples=Math.round(sv('s_custo')*1e6);
+  setv('desc',sv('s_desc'));setv('caixa',Math.round(sv('s_caixa')*1e6));
+  const dias=Math.max(0,sv('s_pagto'));setv('dmed',Math.min(30,dias));setv('datr',0);setv('dpag',Math.max(0,dias-30));
+  setv('ncomp',sv('s_ncomp'));
+  const need=team.reduce((s,r)=>s+r.q,0),keyN=num_('keyN');
+  setv('availStaff',Math.round(need*parseFloat($('s_equipe').value)));
+  const ac=parseFloat($('s_acervo').value);setv('att',String(ac));setv('keyD',Math.round(keyN*ac));
+  const base=parseInt($('s_risco').value,10);RISKS.forEach((r,i)=>{const el=$('rk'+i);if(el)el.value=String(Math.min(3,base+(i%2)));});
+  if(window.calc)window.calc();
+}
+SIM.forEach(id=>$(id).addEventListener('input',applySimple));
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if((t.dataset&&t.dataset.t!==undefined)||t.id==='despMes'||t.id==='subc'){window.__custoSimples=0;if(window.calc)window.calc();if(window.__res)$('s_custo').value=+(window.__res.P.custo/1e6).toFixed(2);}
+});
+const colOf=s=>s>=70?'ok':s>=50?'warn':'bad';
+const icOf={ok:'✓',warn:'!',bad:'✕'};
+function renderSimple(){
+  const R=window.__res;if(!R||!$('simple_out'))return;
+  const {P,m,sC,sI,sPz,sR,txt,blockers,conds,invest,caixa,d}=R;
+  const isNo=/N[ÃA]O/.test(txt),isCond=/CONDI/.test(txt);
+  const vcls=isNo?'v-bad':isCond?'v-warn':'v-ok',vic=isNo?'✕':isCond?'!':'✓';
+  const vtxt=isNo?'NÃO DISPUTAR':isCond?'DISPUTAR, COM CUIDADO':'DISPUTAR';
+  const vsub=blockers.length?blockers[0]:isCond?'Vale tentar, mas resolva os pontos abaixo antes.':isNo?'O risco é maior que o ganho.':'Boa chance e lucro dentro da meta.';
+  const p100=m.p*100,cP=p100>=40?'ok':p100>=25?'warn':'bad';
+  const cM=m.lucro<=0?'bad':m.margem>=P.alvo?'ok':m.margem>=P.alvo*0.6?'warn':'bad';
+  const cN=P.nComp<=4?'ok':P.nComp<=8?'warn':'bad';
+  const rows=[
+   [cP,'Chance de ganhar',`${chanceLbl(p100)} (${pct(m.p,0)})`],
+   [cM,'Lucro',m.lucro<=0?'Prejuízo com este desconto':`${pct(m.margem)} de lucro (meta ${pct(P.alvo,0)})`],
+   [cN,'Concorrentes',`Cerca de ${P.nComp}`+(P.maxDesc>0?`. O mais agressivo costuma dar ${pct(P.maxDesc,0)} de desconto`:'')],
+   [colOf(sC),'Equipe e atestados',sC>=80?'Prontos':sC>=50?'Falta equipe ou atestado':'Insuficientes'],
+   [colOf(sI),'Dinheiro para sustentar',`Precisa de ${mi(invest)}. Disponível: ${mi(caixa)}`],
+   [colOf(sPz),'Prazo para receber',`${P.dias} dias até o dinheiro entrar`],
+   [colOf(sR),'Risco do contrato',sR>=70?'Baixo':sR>=50?'Médio':'Alto']];
+  const lbl={ok:'Bom',warn:'Atenção',bad:'Problema'};
+  const acts=[...blockers,...conds].slice(0,4);
+  $('simple_out').innerHTML=`
+   <div class="card">
+    <div class="vbig ${vcls}"><div class="ic">${vic}</div><div><div class="t">${vtxt}</div><div class="s">${esc(vsub)}</div></div></div>
+    <div class="tiles">
+      <div class="tile"><div class="l">Preço a propor</div><div class="v">${mi(m.preco)}</div><div class="s">${pct(d,0)} de desconto</div></div>
+      <div class="tile"><div class="l">Lucro esperado</div><div class="v">${mi(m.lucro)}</div><div class="s">${pct(m.margem)} do preço</div></div>
+      <div class="tile"><div class="l">Preço mínimo</div><div class="v">${mi(m.pmin)}</div><div class="s">para bater a meta de lucro</div></div>
+      <div class="tile"><div class="l">Nota geral</div><div class="v">${Math.round(R.total)} / 100</div><div class="s">quanto maior, melhor</div></div>
+    </div>
+    <h3 style="margin:8px 0 2px">As 7 perguntas, em resumo</h3>
+    ${rows.map(r=>`<div class="q"><div class="d ${r[0]}" aria-hidden="true">${icOf[r[0]]}</div><div><b>${r[1]}</b> <small>${lbl[r[0]]}</small>${esc(r[2])}</div></div>`).join('')}
+    <h3 style="margin:14px 0 4px">O que fazer</h3>
+    ${acts.length?`<ul class="alerts">${acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="hint">Nada a corrigir.</p>'}
+    <div class="row-actions"><button id="reg2" class="pri big">Salvar análise</button><button id="to_pet" class="big">Montar petição</button></div>
+   </div>`;
+  $('reg2').onclick=()=>$('reg').click();
+  $('to_pet').onclick=()=>{try{location.hash='proposta'}catch(e){}showTab('proposta');};
+}
+window.__onCalc=renderSimple;
+
+applySimpleFill();renderSrc();renderParts();renderPipe();renderAcervo();renderCtr();drawDash();applyRules();gerar();applyAdmin();if(window.calc)window.calc();
 showTab(location.hash.slice(1));
 })();
 </script>
