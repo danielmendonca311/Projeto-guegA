@@ -142,6 +142,34 @@ details.det .inner{padding:14px 16px}
 .foot{max-width:1280px;margin:0 auto;padding:8px 24px 28px;font-size:12px;color:var(--mut)}
 .foot label{flex-direction:row;align-items:center;gap:8px;font-size:12px}
 .foot input{width:auto}
+.adm-block{display:none}
+body.admin .adm-block{display:block}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.gauge{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.gauge .gl{font-weight:700;font-size:13px}.gauge .gs{font-size:11px;color:var(--mut)}
+.stk{display:flex;height:22px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.stk i{display:block;height:100%;min-width:2px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:12px;color:var(--mut)}
+.lg span{display:flex;align-items:center;gap:6px}.lg b{color:var(--ink);margin-left:auto;font-weight:600}
+.lg u{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;text-decoration:none}
+.vis{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.vis h4{margin:0 0 4px;font-size:13px}
+.mini{height:6px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:3px 0}
+.mini i{display:block;height:100%}
+.sem{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:0 0 14px;font-weight:700;color:#fff;font-size:14px}
+.sem div{display:grid;place-items:center;min-width:34px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;background:var(--bg)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ans,#pp_send{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.ans{border-left:6px solid var(--acc)}
+.ans .res{font-size:19px;line-height:1.4;margin:6px 0 8px;font-weight:600}
+.stepper{display:flex;gap:0;margin:8px 0 12px;flex-wrap:wrap}
+.stepper .st{flex:1;min-width:110px;text-align:center;font-size:12px;color:var(--mut);padding:0 4px}
+.stepper .st .c{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px;background:var(--bg);border:2px solid var(--line);font-weight:700}
+.stepper .st.on{color:var(--ink);font-weight:600}
+.stepper .st.on .c{background:var(--ok);border-color:var(--ok);color:#fff}
+.envio{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -149,12 +177,13 @@ details.det .inner{padding:14px 16px}
   <div class="brand"><b>Plataforma de Inteligência em Licitações</b><span>Protótipo editável · Consultoria e supervisão</span></div>
   <div id="admbar" class="admbar">Modo administrador: simula o back-end. Contexto, IA (RAG), acervo e direcionamento de parcerias <b>não aparecem para os usuários</b>.</div>
   <div class="tabs" role="tablist">
-    <button class="tabbtn" role="tab" data-tab="painel">Início</button>
-    <button class="tabbtn" role="tab" data-tab="analise">Analisar licitação</button>
-    <button class="tabbtn" role="tab" data-tab="empresa">Empresa</button>
+    <button class="tabbtn" role="tab" data-tab="painel">🏠 Início</button>
+    <button class="tabbtn" role="tab" data-tab="analise">🔍 Analisar licitação</button>
+    <button class="tabbtn" role="tab" data-tab="empresa">🏢 Empresa</button>
+    <button class="tabbtn" role="tab" data-tab="consultar">💬 Consultar</button>
     <button class="tabbtn adm-only" role="tab" data-tab="contexto">Back-end: contexto e IA</button>
     <button class="tabbtn adm-only" role="tab" data-tab="acervo">Back-end: acervo de decisões</button>
-    <button class="tabbtn" role="tab" data-tab="proposta">Petição</button>
+    <button class="tabbtn" role="tab" data-tab="proposta">📄 Petição</button>
   </div>
 </header>
 
@@ -164,6 +193,7 @@ details.det .inner{padding:14px 16px}
   <div class="helper"><b>Início.</b> Veja, de uma vez, quais licitações valem a pena. <b>Verde</b> = disputar. <b>Amarelo</b> = disputar com cuidado. <b>Vermelho</b> = não disputar. Os dados abaixo são exemplos.</div>
   <p id="home_sum" class="sumline"></p>
   <div id="home_tiles" class="tiles4"></div>
+  <div id="home_sem" class="sem" role="img" aria-label="Distribuição das decisões"></div>
   <h2 style="margin:18px 0 6px">Licitações em andamento</h2>
   <div id="home_cards"></div>
   <p><button class="pri big" id="home_new">+ Analisar uma nova licitação</button></p>
@@ -403,6 +433,9 @@ details.det .inner{padding:14px 16px}
 <section id="tab-contexto" class="tab">
 <div class="wrap">
   <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Back-end: configuração avançada. A empresa ensina a plataforma como decidir, e isso <b>não aparece para os usuários</b>. Este protótipo usa <b>busca por palavras (TF-IDF)</b> no navegador. Na versão de produção entram embeddings, banco vetorial e controle de acesso.</div>
+  <section class="card" style="margin-bottom:14px"><h2>⚖️ Escritório jurídico parceiro (envio da petição)</h2>
+    <div class="grid"><label>Nome do escritório<input id="jr_nome"></label><label>E-mail de recebimento<input id="jr_email" type="email" placeholder="juridico@escritorio.com.br"></label><label>Endereço da API (webhook)<input id="jr_hook" placeholder="https://..."></label></div>
+    <p class="hint">O botão «Enviar ao escritório» na aba Petição manda o pacote (texto, contratos e números) para este endereço. Em produção, o servidor da empresa faz o envio e recebe o retorno do escritório (recebida, em análise, parecer). No protótipo, a rede do navegador é bloqueada: o envio fica na fila.</p></section>
   <div class="twocol">
     <div class="card">
       <h2>Perfil da empresa</h2>
@@ -484,10 +517,31 @@ details.det .inner{padding:14px 16px}
 </div>
 </section>
 
+<!-- ============ CONSULTAR (RAG) ============ -->
+<section id="tab-consultar" class="tab">
+<div class="wrap">
+  <div class="helper"><b>Consultar.</b> Pergunte sobre licitações e mercado. A resposta vem da nossa base de conhecimento e mostra a fonte. Clique em uma sugestão ou escreva a sua pergunta.</div>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="kb_q" placeholder="Ex.: qual o limite da garantia de execução?" style="flex:1;min-width:240px;font-size:17px"><button class="pri big" id="kb_go">Perguntar</button></div>
+    <div class="chips" id="kb_chips"></div>
+    <h3>Filtrar por assunto</h3><div class="chips" id="kb_cats"></div>
+  </div>
+  <div id="kb_out"></div>
+  <details class="det"><summary>Ver todos os assuntos da base</summary><div class="inner" id="kb_list"></div></details>
+  <p class="hint" id="kb_count"></p>
+  <details class="det adm-block"><summary>➕ Adicionar conhecimento (só equipe)</summary><div class="inner">
+    <div class="grid"><label>Assunto<select id="kbx_c"><option value="lei">Lei</option><option value="mercado">Mercado</option><option value="empresa">Empresa</option><option value="plataforma">Plataforma</option></select></label><label>Título<input id="kbx_t"></label></div>
+    <label style="margin-top:10px">Texto<textarea id="kbx_x" rows="4"></textarea></label>
+    <div class="row-actions"><button class="pri" id="kbx_add">Adicionar à base</button></div>
+    <p class="hint">Este protótipo busca por palavras (TF-IDF) no navegador. Em produção, a mesma base alimenta uma IA com busca por significado e citação da fonte.</p>
+  </div></details>
+</div>
+</section>
+
 <!-- ============ PROPOSTA ============ -->
 <section id="tab-proposta" class="tab">
 <div class="wrap">
-  <div class="helper"><b>Petição.</b> Três passos: <b>1</b> diga para quem é, <b>2</b> marque os contratos, <b>3</b> clique em "Gerar rascunho". O texto aparece ao lado e você pode editar.</div>
+  <div class="helper"><b>Petição.</b> Três passos: <b>1</b> diga para quem é, <b>2</b> marque os contratos, <b>3</b> clique em "Gerar rascunho", <b>4</b> revise o texto e clique em "Enviar ao escritório" (embaixo).</div>
   <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Monta o <b>rascunho da petição</b> com os dados da plataforma: empresa, contratos, capital de giro e prazos de recebimento. Todo o texto é editável. Não é peça jurídica: revisar antes de enviar.</div>
   <div class="twocol">
     <div class="card">
@@ -510,6 +564,16 @@ details.det .inner{padding:14px 16px}
       <textarea id="pp_doc" rows="30" style="min-height:520px;font-size:13px"></textarea>
       <div class="row-actions"><button id="pp_copy" class="pri big">Copiar texto</button><span id="pp_msg" class="muted" style="align-self:center;font-size:12px"></span></div>
     </div>
+  </div>
+  <div class="card" id="pp_send" style="margin-top:14px">
+    <h2>📨 Enviar ao escritório jurídico parceiro</h2>
+    <p id="sd_dest" class="hint" style="margin:0 0 6px"></p>
+    <div class="stepper" id="sd_steps"></div>
+    <label class="toggle" style="flex-direction:row;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="sd_ok" style="width:auto"> Revisei o texto e autorizo o envio</label>
+    <div class="row-actions"><button class="pri big" id="sd_go">Enviar ao escritório</button><button class="big" id="sd_mail">Abrir no meu e-mail</button><button class="big" id="sd_dl">Baixar pacote (.json)</button></div>
+    <p id="sd_msg" class="hint"></p>
+    <h3>Últimos envios</h3><div id="sd_log"></div>
+    <div class="adm-block"><button id="sd_sim">Simular retorno do escritório (só equipe)</button></div>
   </div>
 </div>
 </section>
@@ -765,7 +829,7 @@ const fmt1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
 
 /* ---------- abas ---------- */
 let admin=false;try{admin=localStorage.getItem('plat_admin')==='1'}catch(e){}
-const TABS=['painel','analise','empresa','contexto','acervo','proposta'];
+const TABS=['painel','analise','empresa','consultar','contexto','acervo','proposta'];
 function showTab(n){
   if(TABS.indexOf(n)<0||((n==='contexto'||n==='acervo')&&!admin)) n='painel';
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+n));
@@ -1096,10 +1160,11 @@ function renderHome(){
   const n=pipe.length,c={ok:0,warn:0,bad:0};pipe.forEach(r=>c[(DEC_UI[r.dec]||DEC_UI['Condições']).cls]++);
   const tot=pipe.reduce((s,r)=>s+r.valor,0),exp=pipe.reduce((s,r)=>s+r.valor*r.prob/100,0),luc=pipe.reduce((s,r)=>s+r.valor*r.prob/100*r.margem/100,0);
   $('home_sum').innerHTML=`Você tem <b>${n}</b> licitações. <b>${c.ok}</b> para disputar, <b>${c.warn}</b> com cuidado e <b>${c.bad}</b> que não valem a pena. Se tudo correr como previsto, devem entrar cerca de <b>R$ ${fmt1(exp)} mi</b> e sobrar cerca de <b>R$ ${fmt1(luc)} mi</b> de lucro.`;
+  $('home_sem').innerHTML=[['ok','Disputar','var(--ok)'],['warn','Com cuidado','var(--warn)'],['bad','Não disputar','var(--bad)']].filter(x=>c[x[0]]).map(x=>`<div style="flex:${c[x[0]]};background:${x[2]}">${c[x[0]]} ${x[1]}</div>`).join('');
   $('home_tiles').innerHTML=[['Licitações',n,'em andamento'],['Valor somado','R$ '+fmt1(tot)+' mi','de todas'],['Deve entrar','R$ '+fmt1(exp)+' mi','valor × chance'],['Lucro provável','R$ '+fmt1(luc)+' mi','valor × chance × lucro']].map(k=>`<div class="tile"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
   const order=pipe.map((r,i)=>({r,i})).sort((a,b)=>(DEC_UI[a.r.dec]||{ord:1}).ord-(DEC_UI[b.r.dec]||{ord:1}).ord||b.r.valor-a.r.valor);
   $('home_cards').innerHTML=order.map(({r})=>{const u=DEC_UI[r.dec]||DEC_UI['Condições'];
-    return `<div class="lic ${u.cls}"><span class="badge ${u.cls}">${u.txt}</span><div><div class="nm">${esc(r.nome)}</div><div class="sb">${esc(r.orgao)} · R$ ${fmt1(r.valor)} mi</div></div><div class="sb" style="text-align:right">Chance <b>${chanceLbl(r.prob)}</b><br>Lucro ${fmt1(r.margem)}%</div></div>`;}).join('')||'<p class="hint">Nenhuma licitação. Use "Analisar uma nova licitação".</p>';
+    return `<div class="lic ${u.cls}"><span class="badge ${u.cls}">${u.txt}</span><div><div class="nm">${esc(r.nome)}</div><div class="sb">${esc(r.orgao)} · R$ ${fmt1(r.valor)} mi</div></div><div class="sb" style="text-align:right;min-width:130px">Chance <b>${chanceLbl(r.prob)}</b> · ${Math.round(r.prob)}%<div class="mini"><i style="width:${clamp(r.prob)}%;background:${r.prob>=40?'var(--ok)':r.prob>=25?'var(--warn)':'var(--bad)'}"></i></div>Lucro ${fmt1(r.margem)}%</div></div>`;}).join('')||'<p class="hint">Nenhuma licitação. Use "Analisar uma nova licitação".</p>';
 }
 $('home_new').addEventListener('click',()=>{try{location.hash='analise'}catch(e){}showTab('analise');});
 
@@ -1138,6 +1203,7 @@ document.addEventListener('input',e=>{
   if((t.dataset&&t.dataset.t!==undefined)||t.id==='despMes'||t.id==='subc'){window.__custoSimples=0;if(window.calc)window.calc();if(window.__res)$('s_custo').value=+(window.__res.P.custo/1e6).toFixed(2);}
 });
 const colOf=s=>s>=70?'ok':s>=50?'warn':'bad';
+const EMO={'Chance de ganhar':'🏆','Lucro':'💰','Concorrentes':'👥','Equipe e atestados':'🛠️','Dinheiro para sustentar':'🏦','Prazo para receber':'⏱️','Risco do contrato':'⚠️'};
 const icOf={ok:'✓',warn:'!',bad:'✕'};
 function renderSimple(){
   const R=window.__res;if(!R||!$('simple_out'))return;
@@ -1162,14 +1228,16 @@ function renderSimple(){
   $('simple_out').innerHTML=`
    <div class="card">
     <div class="vbig ${vcls}"><div class="ic">${vic}</div><div><div class="t">${vtxt}</div><div class="s">${esc(vsub)}</div></div></div>
+    <div class="gauges">${gauge(p100,'🏆 Chance','de ganhar (%)',cP)}${gauge(clamp(m.margem/P.alvo*100),'💰 Lucro','vs. meta: '+pct(m.margem),cM)}${gauge(R.total,'⭐ Nota','geral',colOf(R.total))}</div>
     <div class="tiles">
       <div class="tile"><div class="l">Preço a propor</div><div class="v">${mi(m.preco)}</div><div class="s">${pct(d,0)} de desconto</div></div>
       <div class="tile"><div class="l">Lucro esperado</div><div class="v">${mi(m.lucro)}</div><div class="s">${pct(m.margem)} do preço</div></div>
       <div class="tile"><div class="l">Preço mínimo</div><div class="v">${mi(m.pmin)}</div><div class="s">para bater a meta de lucro</div></div>
       <div class="tile"><div class="l">Nota geral</div><div class="v">${Math.round(R.total)} / 100</div><div class="s">quanto maior, melhor</div></div>
     </div>
+    ${priceBar(m,P)}${cashBar(P,invest)}
     <h3 style="margin:8px 0 2px">As 7 perguntas, em resumo</h3>
-    ${rows.map(r=>`<div class="q"><div class="d ${r[0]}" aria-hidden="true">${icOf[r[0]]}</div><div><b>${r[1]}</b> <small>${lbl[r[0]]}</small>${esc(r[2])}</div></div>`).join('')}
+    ${rows.map(r=>`<div class="q"><div class="d ${r[0]}" aria-hidden="true">${icOf[r[0]]}</div><div><b>${EMO[r[1]]||''} ${r[1]}</b> <small>${lbl[r[0]]}</small>${esc(r[2])}</div></div>`).join('')}
     <h3 style="margin:14px 0 4px">O que fazer</h3>
     ${acts.length?`<ul class="alerts">${acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="hint">Nada a corrigir.</p>'}
     <div class="row-actions"><button id="reg2" class="pri big">Salvar análise</button><button id="to_pet" class="big">Montar petição</button></div>
@@ -1178,6 +1246,150 @@ function renderSimple(){
   $('to_pet').onclick=()=>{try{location.hash='proposta'}catch(e){}showTab('proposta');};
 }
 window.__onCalc=renderSimple;
+
+/* ---------- visuais ---------- */
+function gauge(v,label,sub,cls){v=clamp(v,0,100);const r=34,c=2*Math.PI*r,col=cls==='ok'?'var(--ok)':cls==='warn'?'var(--warn)':'var(--bad)';
+ return `<div class="gauge"><svg viewBox="0 0 88 88" width="84" height="84" role="img" aria-label="${esc(label)}: ${Math.round(v)}"><circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*v/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="51" text-anchor="middle" font-size="21" font-weight="800">${Math.round(v)}</text></svg><div class="gl">${label}</div><div class="gs">${sub}</div></div>`;}
+function priceBar(m,P){
+  const pr=m.preco;
+  const seg=[['Equipe e despesas',P.custo,'#5b7db1'],['Impostos',P.imp*pr,'#9aa5b1'],['Estrutura',P.oh*pr,'#c3a46b'],['Seguro-garantia',m.k*pr,'#8e7cc3'],['Reserva e juros',P.prov+P.fin,'#e0883a'],['Lucro',Math.max(0,m.lucro),'#2e9e6b']];
+  const tot=seg.reduce((s,x)=>s+x[1],0)||1;
+  return `<div class="vis"><h4>💵 Para onde vai o preço</h4><div class="stk" role="img" aria-label="Divisão do preço">${seg.map(s=>`<i title="${s[0]}" style="width:${(s[1]/tot*100).toFixed(1)}%;background:${s[2]}"></i>`).join('')}</div><div class="lg">${seg.map(s=>`<span><u style="background:${s[2]}"></u>${s[0]}<b>${(s[1]/tot*100).toFixed(0)}%</b></span>`).join('')}</div>${m.lucro<=0?'<div class="gs" style="color:var(--bad);margin-top:6px;font-size:12px">Com este desconto o preço não cobre os custos.</div>':''}</div>`;
+}
+function cashBar(P,invest){
+  const med=Math.min(30,P.dias),pag=Math.max(0,P.dias-med),tot=Math.max(1,P.dias);
+  return `<div class="vis"><h4>⏱️ Quanto tempo o dinheiro demora</h4><div class="stk" role="img" aria-label="Linha do tempo de recebimento"><i style="width:${med/tot*100}%;background:#5b7db1" title="Medição"></i><i style="width:${pag/tot*100}%;background:#e0883a" title="Pagamento"></i></div><div class="lg"><span><u style="background:#5b7db1"></u>Medição<b>${Math.round(med)} dias</b></span><span><u style="background:#e0883a"></u>Pagamento e atraso<b>${Math.round(pag)} dias</b></span></div><div class="gs" style="font-size:12px;color:var(--mut);margin-top:6px">Nesse período a empresa paga a equipe do próprio bolso: cerca de <b style="color:var(--ink)">${mi(invest)}</b>.</div></div>`;
+}
+
+/* ---------- consultar (RAG) ---------- */
+const KBX=[
+{id:1,cat:'lei',tit:'Modalidades de licitação',tags:'pregao concorrencia concurso leilao dialogo competitivo tipos',res:'A Lei 14.133 prevê cinco modalidades: pregão, concorrência, concurso, leilão e diálogo competitivo.',txt:'Para consultoria e projetos de engenharia, a modalidade mais comum é a concorrência. O pregão fica para bens e serviços comuns. O diálogo competitivo serve para objetos inovadores ou complexos, em que o órgão conversa com os licitantes antes de definir a solução.',src:'Lei 14.133/2021, art. 28'},
+{id:2,cat:'lei',tit:'Pregão não vale para consultoria intelectual',tags:'pregao servico tecnico especializado intelectual engenharia consultiva vedado',res:'O pregão não pode ser usado em serviços técnicos especializados de natureza predominantemente intelectual nem em obras e serviços especiais de engenharia.',txt:'Por isso projetos, supervisão e gerenciamento costumam sair em concorrência, normalmente com julgamento por técnica e preço. Se o edital de consultoria vier como pregão, vale questionar o órgão (esclarecimento ou impugnação).',src:'Lei 14.133/2021, art. 29, parágrafo único'},
+{id:3,cat:'lei',tit:'Critérios de julgamento',tags:'menor preco maior desconto melhor tecnica tecnica e preco maior lance retorno economico julgamento criterio',res:'Os critérios são: menor preço, maior desconto, melhor técnica, técnica e preço, maior lance (leilão) e maior retorno econômico.',txt:'O critério muda a estratégia. No menor preço ou maior desconto, quem dá o menor valor vence. Em técnica e preço, a nota técnica e o preço entram numa conta ponderada. Leia o edital para saber os pesos.',src:'Lei 14.133/2021, art. 33'},
+{id:4,cat:'lei',tit:'Técnica e preço: peso da técnica',tags:'tecnica preco peso 70 servicos intelectuais nota tecnica ponderacao',res:'Em serviços intelectuais de maior valor, a lei exige técnica e preço, com peso de 70% para a técnica.',txt:'Na prática, nota técnica alta pesa mais que desconto alto. A plataforma usa esse peso de 70/30 no cálculo da chance de ganhar. Confira no edital o valor mínimo a partir do qual a regra vale e como a nota é calculada.',src:'Lei 14.133/2021, arts. 36 e 37 (conferir o texto)'},
+{id:5,cat:'lei',tit:'Proposta inexequível (preço baixo demais)',tags:'inexequivel 75 desconto maximo preco baixo demais desclassificacao orcamento',res:'Em obras e serviços de engenharia, proposta abaixo de 75% do valor orçado pelo órgão é considerada inexequível.',txt:'Na prática, o desconto máximo fica em torno de 25% sobre o orçamento do órgão. Descontos acima disso arriscam desclassificação. O licitante pode ter chance de provar que consegue executar, conforme o edital.',src:'Lei 14.133/2021, art. 59, §4º'},
+{id:6,cat:'lei',tit:'Garantia de proposta',tags:'garantia proposta 1 por cento seguro caucao fianca',res:'O edital pode exigir garantia de proposta de até 1% do valor estimado da contratação.',txt:'Ela garante que o licitante vai assinar o contrato se vencer. Pode ser caução, seguro-garantia ou fiança bancária.',src:'Lei 14.133/2021, art. 58, §1º'},
+{id:7,cat:'lei',tit:'Garantia de execução do contrato',tags:'garantia execucao 5 10 grande vulto seguro garantia caucao fianca',res:'A garantia de execução é de até 5% do valor do contrato, podendo chegar a 10% em obras e serviços de grande vulto e alta complexidade.',txt:'O custo da garantia entra no preço. A plataforma estima esse custo no cálculo do lucro (campo de seguro-garantia no modo detalhado).',src:'Lei 14.133/2021, art. 99'},
+{id:8,cat:'lei',tit:'Seguro-garantia e cláusula de retomada',tags:'seguro garantia retomada seguradora grande vulto fianca caucao',res:'As formas de garantia são caução, seguro-garantia e fiança bancária. Em obras de grande vulto, o seguro pode ter cláusula de retomada pela seguradora.',txt:'O seguro-garantia costuma ser a opção que menos prende caixa. A seguradora avalia a saúde financeira da empresa para emitir a apólice.',src:'Lei 14.133/2021, arts. 96 e 102'},
+{id:9,cat:'lei',tit:'Habilitação: o que o órgão confere',tags:'habilitacao juridica tecnica fiscal social trabalhista economico financeira documentos',res:'A habilitação confere quatro coisas: situação jurídica, regularidade fiscal/social/trabalhista, qualificação técnica e condição econômico-financeira.',txt:'Falha em qualquer uma elimina a empresa, mesmo com a melhor proposta. Mantenha certidões em dia e confira a data de validade antes de cada disputa.',src:'Lei 14.133/2021, arts. 62 a 70'},
+{id:10,cat:'lei',tit:'Atestados: profissional e operacional',tags:'atestado acervo tecnico cat crea cau qualificacao profissional operacional equipe chave',res:'A qualificação técnica pode exigir atestados dos profissionais (técnico-profissional) e da empresa (técnico-operacional).',txt:'Os atestados vêm com a Certidão de Acervo Técnico (CAT) emitida pelo CREA ou CAU. Em consultoria, profissionais-chave sem atestado válido são motivo comum para desistir da disputa ou formar consórcio.',src:'Lei 14.133/2021, art. 67'},
+{id:11,cat:'lei',tit:'Consórcio: regras principais',tags:'consorcio soma atestados acrescimo 10 30 lider empresas parceria',res:'A lei permite consórcio, soma de atestados e exige que o edital possa pedir um acréscimo de 10% a 30% na qualificação econômico-financeira.',txt:'O acréscimo pode ser dispensado quando o consórcio é formado só por micro e pequenas empresas. Todas as empresas respondem em conjunto pelo contrato, e o consórcio tem uma empresa líder.',src:'Lei 14.133/2021, art. 15'},
+{id:12,cat:'lei',tit:'Esclarecimentos e impugnação do edital',tags:'impugnacao esclarecimento edital prazo 3 dias uteis questionar',res:'Qualquer pessoa pode impugnar o edital até 3 dias úteis antes da abertura das propostas.',txt:'Use a impugnação para atacar exigências restritivas, orçamento fora do mercado ou critério subjetivo. Para dúvidas simples, peça esclarecimento.',src:'Lei 14.133/2021, art. 164'},
+{id:13,cat:'lei',tit:'Prazo de recurso',tags:'recurso prazo 3 dias uteis intencao recorrer resultado',res:'O prazo para recorrer do julgamento ou da habilitação é de 3 dias úteis.',txt:'Acompanhe a sessão e registre a intenção de recorrer no momento previsto no edital. Perder o prazo encerra a discussão.',src:'Lei 14.133/2021, art. 165'},
+{id:14,cat:'lei',tit:'Reajuste de preço',tags:'reajuste anual indice inpc ipca incc preco correcao contrato',res:'Contratos têm reajuste anual obrigatório, por índice específico ou setorial, a contar da data do orçamento estimado.',txt:'Confirme no edital qual índice vale e a data-base. Sem reajuste bem definido, aumenta o risco em contratos longos (acima de 12 meses).',src:'Lei 14.133/2021, art. 25, §7º, e art. 135'},
+{id:15,cat:'lei',tit:'Equilíbrio econômico-financeiro (reequilíbrio)',tags:'reequilibrio aditivo escopo atraso desequilibrio custo imprevisto',res:'Se o custo mudar por fato imprevisto ou por decisão do órgão, o contratado pode pedir reequilíbrio do preço.',txt:'Guarde provas: ofícios, medições, atas e cronogramas. Pedidos bem documentados são aceitos mais rápido.',src:'Lei 14.133/2021, art. 124, II, d'},
+{id:16,cat:'lei',tit:'Duração e prorrogação de contratos',tags:'prazo vigencia prorrogacao servicos continuos 5 anos 10 anos duracao',res:'Serviços contínuos podem durar até 5 anos e ser prorrogados até 10 anos. Outros contratos seguem o prazo do edital.',txt:'Prorrogação não é automática: depende de vantagem para o órgão e de acordo entre as partes.',src:'Lei 14.133/2021, arts. 106 e 107'},
+{id:17,cat:'lei',tit:'Pagamento: ordem cronológica',tags:'pagamento ordem cronologica atraso receber prazo medicao liquidacao',res:'O órgão deve pagar na ordem cronológica de exigibilidade, e o prazo de pagamento vem fixado no edital e no contrato.',txt:'Confira no edital o prazo entre medição e pagamento. A plataforma soma medição, pagamento e atraso médio do órgão para estimar quando o dinheiro entra.',src:'Lei 14.133/2021, art. 141 (conferir prazo no edital)'},
+{id:18,cat:'lei',tit:'PNCP: onde achar licitações e contratos',tags:'pncp portal nacional contratacoes publicas editais atas onde buscar divulgacao',res:'O PNCP (Portal Nacional de Contratações Públicas) concentra a divulgação de editais, atas e contratos.',txt:'Complemente com os portais de cada DER, o ComprasGov, o Portal da Transparência e os diários oficiais.',src:'Lei 14.133/2021, art. 174'},
+{id:19,cat:'lei',tit:'Sanções e riscos de punição',tags:'sancao multa impedimento inidoneidade advertencia punicao',res:'As sanções são advertência, multa, impedimento de licitar e declaração de inidoneidade.',txt:'O impedimento tem prazo de até 3 anos e a inidoneidade vai de 3 a 6 anos. Cumprir prazos e entregas reduz esse risco.',src:'Lei 14.133/2021, arts. 155 e 156'},
+{id:20,cat:'mercado',tit:'Quando formar consórcio',tags:'consorcio atestado capital giro parceria lider divisao risco quando',res:'Forme consórcio quando falta atestado, equipe ou fôlego financeiro para disputar sozinho.',txt:'Exemplo público: o trecho Suape–Salgueiro da Transnordestina foi contratado por um consórcio com a Estratégica como líder (50%). Defina antes quem lidera, como divide custo e risco e quem responde por cada entrega.',src:'Revistas do setor (Revista Ferroviária), não conferido'},
+{id:21,cat:'mercado',tit:'Como ganhar em técnica e preço',tags:'tecnica preco nota estrategia ganhar vencer proposta tecnica equipe',res:'Em técnica e preço, invista na nota técnica: equipe forte, atestados e metodologia bem escrita valem mais que desconto.',txt:'Com peso de 70% na técnica, 10 pontos a mais de nota técnica costumam compensar vários pontos de desconto. Estude a planilha de pontuação do edital e monte a equipe para pontuar o máximo.',src:'Boas práticas de mercado, validar com a equipe'},
+{id:22,cat:'mercado',tit:'Sinais de edital arriscado',tags:'edital arriscado risco sinais alerta orcamento criterio subjetivo atestado restritivo prazo curto',res:'Desconfie de orçamento abaixo do mercado, critério subjetivo, atestado restritivo, prazo curto e pagamento sem prazo claro.',txt:'Nesses casos, avalie impugnar o edital, pedir esclarecimentos ou não disputar. Registre o motivo no acervo de decisões para aprender com os casos.',src:'Boas práticas de mercado'},
+{id:23,cat:'mercado',tit:'Riscos comuns em contratos de consultoria',tags:'riscos contrato consultoria supervisao atraso medicao paralisacao aditivo equipe substituicao escopo',res:'Os riscos mais comuns são atraso de medição, paralisação da obra, aditivos sem reequilíbrio, troca de equipe-chave e mudança de escopo.',txt:'Na supervisão, a equipe fica custando mesmo com a obra parada. Peça cláusulas de reajuste, de reequilíbrio e de pagamento por prazo. Evite aceitar aumento de escopo sem aditivo.',src:'Boas práticas de mercado'},
+{id:24,cat:'mercado',tit:'Histórico de pagamento do órgão',tags:'pagamento orgao atraso historico dias receber der dnit infra portal transparencia',res:'Antes de disputar, levante quanto tempo o órgão leva para pagar.',txt:'Use o Portal da Transparência, o PNCP e contratos anteriores da empresa. Coloque os dias reais no campo «Dias até o dinheiro entrar» da análise. A plataforma usa esse número no cálculo de capital de giro e de risco.',src:'Boas práticas de mercado'},
+{id:25,cat:'mercado',tit:'Concorrentes recorrentes citados',tags:'concorrentes prosul planep clc mb conserva consorcio parceiros mercado',res:'Fontes públicas citam parceiros e concorrentes recorrentes em consórcios: Prosul, Planep, CLC e MB Conserva.',txt:'Monte a lista de concorrentes pelo histórico de atas no PNCP (quem participou, quem venceu e com que desconto). Atualize os descontos típicos na análise para melhorar a estimativa de chance.',src:'Pesquisa em fontes públicas, não conferido'},
+{id:26,cat:'mercado',tit:'Onde estão as oportunidades (Nordeste)',tags:'nordeste regiao pe pb se pi mercado foco oportunidade prioridade',res:'O relatório estratégico indica que cerca de 88% do valor ganho vem do Nordeste. Contratos públicos achados confirmam atuação em PE, PB, SE e PI.',txt:'Priorize órgãos onde a empresa já tem acervo e relacionamento. Acompanhe DER/SE, DER/PE, DER/PB, DNIT/PI e Infra S.A.',src:'Relatório estratégico e pesquisa pública (não conferida)'},
+{id:27,cat:'empresa',tit:'Perfil público da Estratégica Engenharia',tags:'estrategica engenharia perfil cnpj sede atuacao empresa consultoria supervisao projeto',res:'ESTRATEGICA ENGENHARIA LTDA (CNPJ 35.467.604/0001-27) atua em engenharia consultiva: projetos, supervisão e gerenciamento de obras de infraestrutura.',txt:'Sede em São Paulo/SP e filial em Recife/PE, segundo cadastros públicos. Os contratos encontrados são de consultoria e projeto, não de execução de obra.',src:'Cadastros públicos (conferir na Receita Federal)'},
+{id:28,cat:'empresa',tit:'Contratos de referência encontrados',tags:'contratos referencia transnordestina infra dnit br-343 der se der pb sei pr valor acervo',res:'Contratos públicos encontrados: Transnordestina (Infra S.A., R$ 15,2 mi), BR-343 (DNIT, R$ 8,3 mi) e contratos do DER/SE (R$ 25,6 mi e R$ 2,4 mi).',txt:'No PNCP, a coleta por CNPJ achou o contrato do DNIT de R$ 38,5 mi (assinado em 2026). Valide cada contrato nas fontes oficiais antes de citar em proposta ou petição.',src:'Pesquisa pública e coleta PNCP, não conferido'},
+{id:29,cat:'plataforma',tit:'Como a plataforma calcula a chance de ganhar',tags:'chance ganhar probabilidade vencer calculo modelo heuristica concorrentes nota desconto',res:'A chance parte de uma taxa base e sobe ou desce conforme concorrentes, aderência, desconto, nota técnica, relacionamento e região.',txt:'É uma estimativa por regras, não uma previsão exata. Cada concorrente acima de 6 reduz a chance. Mais nota técnica ajuda em técnica e preço. Mais desconto ajuda no menor preço. Calibre com resultados reais depois que houver histórico.',src:'Modelo da plataforma'},
+{id:30,cat:'plataforma',tit:'Como a plataforma calcula lucro e preço mínimo',tags:'lucro margem preco minimo calculo impostos overhead seguro custo provisao',res:'Lucro = preço − impostos − estrutura − seguro − custo − reserva de risco − juros do capital de giro.',txt:'O preço mínimo é o menor preço que ainda entrega a meta de lucro. Abaixo dele, a margem fica menor que a meta. Impostos e estrutura vêm das premissas editáveis no modo detalhado. Confirme os percentuais com a contabilidade.',src:'Modelo da plataforma'},
+{id:31,cat:'plataforma',tit:'Como a plataforma calcula o dinheiro para sustentar o contrato',tags:'capital giro investimento caixa sustentar dinheiro prazo receber custo mensal',res:'Dinheiro necessário = custo mensal × (dias até receber ÷ 30 + meses de mobilização).',txt:'Quanto maior o prazo de recebimento, mais capital de giro. Se o caixa disponível for menor que o necessário, a plataforma sugere reforço de caixa ou antecipação de recebíveis.',src:'Modelo da plataforma'},
+{id:32,cat:'plataforma',tit:'O que significa a nota geral e o veredito',tags:'nota geral veredito disputar cuidado nao disputar score pesos',res:'A nota geral (0 a 100) soma sete critérios com pesos. Disputar exige nota 70 ou mais e lucro na meta.',txt:'Pesos: chance 20, lucro 25, capacidade 15, investimento 10, prazo 15, riscos 15. Entre 50 e 70, ou com pendências, o veredito é «com cuidado». Impedimentos levam a «não disputar». A decisão final é sempre humana.',src:'Modelo da plataforma'}
+];
+
+const CAT={lei:['⚖️','Lei'],mercado:['📈','Mercado'],empresa:['🏢','Empresa'],plataforma:['🧮','Plataforma']};
+const KB_Q=['Qual o limite da garantia de execução?','Quando devo formar consórcio?','Qual o desconto máximo sem risco de inexequível?','Quanto tempo tenho para impugnar o edital?','Como a plataforma calcula a chance de ganhar?','Quais os riscos em contratos de supervisão?'];
+let kbCat='todos';
+const kbAll=()=>KBX.concat(store.get('kbx',[]).map((x,i)=>Object.assign({id:1000+i,tags:'',res:x.txt.slice(0,140),src:'Adicionado pela equipe'},x)));
+function kbSearch(q){
+  const tk=s=>tok(s).map(w=>w.slice(0,6));
+  const docs=kbAll().filter(d=>kbCat==='todos'||d.cat===kbCat).map(d=>({d,t:tk([d.tit,d.tit,d.tags,d.res,d.txt].join(' '))}));
+  const qt=tk(q);if(!docs.length||!qt.length)return [];
+  const N=docs.length+1,df={};
+  docs.forEach(x=>new Set(x.t).forEach(w=>df[w]=(df[w]||0)+1));
+  const idf=w=>Math.log(1+N/(df[w]||1));
+  const vec=t=>{const f={};t.forEach(w=>f[w]=(f[w]||0)+1);const v={};let n=0;for(const w in f){v[w]=f[w]*idf(w);n+=v[w]*v[w];}return {v,n:Math.sqrt(n)||1};};
+  const qv=vec(qt);
+  return docs.map(x=>{const dv=vec(x.t);let dot=0;for(const w in qv.v)if(dv.v[w])dot+=qv.v[w]*dv.v[w];return {d:x.d,s:dot/(qv.n*dv.n)};}).filter(x=>x.s>0.05).sort((a,b)=>b.s-a.s).slice(0,4);
+}
+function showAns(h,others){
+  const d=h.d,c=CAT[d.cat]||['📄',d.cat];
+  const conf=h.s>=0.35?['Alta','ok']:h.s>=0.18?['Média','warn']:['Baixa','bad'];
+  $('kb_out').innerHTML=`<div class="card ans"><span class="pill p-ok">${c[0]} ${c[1]}</span> <span class="pill p-${conf[1]}" title="Quanto a pergunta combina com este trecho">Combinação ${conf[0]}</span>
+   <h2 style="margin:10px 0 0;font-size:17px">${esc(d.tit)}</h2><div class="res">${esc(d.res)}</div>
+   <p style="margin:0 0 8px;font-size:15px;color:var(--ink)">${esc(d.txt)}</p>
+   <div class="hint" style="margin:0">📚 Fonte: ${esc(d.src)}</div></div>
+   ${others.length?`<h3>Veja também</h3><div class="chips">${others.map(o=>`<button class="chip" data-kb="${o.d.id}">${(CAT[o.d.cat]||['📄'])[0]} ${esc(o.d.tit)}</button>`).join('')}</div>`:''}
+   <p class="hint">Resumo informativo para apoio à decisão. Confirme no texto oficial do edital e da lei. Não substitui parecer jurídico.</p>`;
+}
+function kbAsk(q){
+  q=(q||$('kb_q').value).trim();if(!q)return;$('kb_q').value=q;
+  const hits=kbSearch(q);
+  if(!hits.length){$('kb_out').innerHTML='<div class="card"><b>Não encontrei isso na base.</b><p class="hint">Tente outras palavras (ex.: «garantia», «consórcio», «prazo de pagamento») ou peça à equipe para incluir o assunto.</p></div>';return;}
+  showAns(hits[0],hits.slice(1,4));
+}
+function renderKb(){
+  const cats=[['todos','🔎 Tudo']].concat(Object.keys(CAT).map(k=>[k,CAT[k][0]+' '+CAT[k][1]]));
+  $('kb_cats').innerHTML=cats.map(c=>`<button class="chip${kbCat===c[0]?' on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('');
+  $('kb_chips').innerHTML=KB_Q.map(q=>`<button class="chip" data-q="${esc(q)}">💡 ${esc(q)}</button>`).join('');
+  const all=kbAll();$('kb_count').textContent=`Base de conhecimento: ${all.length} itens (${Object.keys(CAT).map(k=>CAT[k][1]+' '+all.filter(d=>d.cat===k).length).join(' · ')}).`;
+  $('kb_list').innerHTML=Object.keys(CAT).map(k=>`<h3>${CAT[k][0]} ${CAT[k][1]}</h3><div class="chips">${all.filter(d=>d.cat===k).map(d=>`<button class="chip" data-kb="${d.id}">${esc(d.tit)}</button>`).join('')}</div>`).join('');
+}
+$('tab-consultar').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){kbAsk(b.dataset.q);}
+  else if(b.dataset.cat){kbCat=b.dataset.cat;renderKb();if($('kb_q').value.trim())kbAsk();}
+  else if(b.dataset.kb){const d=kbAll().find(x=>String(x.id)===b.dataset.kb);if(d){showAns({d,s:1},[]);window.scrollTo&&window.scrollTo({top:0,behavior:'smooth'});}}
+});
+$('kb_go').addEventListener('click',()=>kbAsk());
+$('kb_q').addEventListener('keydown',e=>{if(e.key==='Enter')kbAsk();});
+$('kbx_add').addEventListener('click',()=>{
+  const t=$('kbx_t').value.trim(),x=$('kbx_x').value.trim();if(!t||!x){toast('Preencha título e texto.');return;}
+  const l=store.get('kbx',[]);l.push({cat:$('kbx_c').value,tit:t,txt:x,tags:t});store.set('kbx',l);
+  $('kbx_t').value='';$('kbx_x').value='';renderKb();toast('Conhecimento adicionado à base.');
+});
+renderKb();
+
+/* ---------- escritório jurídico parceiro ---------- */
+const JUR0={nome:'Escritório jurídico parceiro (exemplo)',email:'',hook:''};
+const jur=Object.assign({},JUR0,store.get('jur',{}));
+[['jr_nome','nome'],['jr_email','email'],['jr_hook','hook']].forEach(p=>{const el=$(p[0]);el.value=jur[p[1]];el.addEventListener('input',()=>{jur[p[1]]=el.value;store.set('jur',jur);renderEnv();});});
+let envios=store.get('envios',[]);
+const STEPS=['Rascunho','Enviada','Recebida','Em análise','Parecer'];
+function renderEnv(){
+  $('sd_dest').innerHTML=`Destino: <b>${esc(jur.nome||'—')}</b>${jur.email?' · '+esc(jur.email):''}. O pacote leva o texto, os contratos e os números da análise.`;
+  const last=envios[0],step=last?last.step:0;
+  $('sd_steps').innerHTML=STEPS.map((s,i)=>`<div class="st${i<=step?' on':''}"><div class="c">${i<=step?'✓':i+1}</div>${s}</div>`).join('');
+  $('sd_log').innerHTML=envios.length?envios.slice(0,5).map(e=>`<div class="envio"><span>${esc(e.assunto)} · ${esc(e.valor)}</span><span class="muted">${esc(e.quando)} · <b>${esc(e.status)}</b></span></div>`).join(''):'<p class="hint">Nenhum envio ainda.</p>';
+}
+function pacote(){
+  const P=window.params?params():null,R=window.__res;
+  return {tipo:'peticao',criadoEm:new Date().toISOString(),empresa:{razao:em.razao,cnpj:em.cnpj},destinatario:$('pp_parc').value||jur.nome,assunto:$('pp_assunto').value,
+   valorPretendido:parseFloat($('pp_valor').value)||0,prazoMeses:parseFloat($('pp_prazo').value)||0,contratos:ctr.filter(c=>c.sel).map(c=>({orgao:c.orgao,objeto:c.objeto,valor:c.valor,data:c.data})),
+   analise:R?{decisao:R.txt.split('\n')[0],chance:+(R.m.p*100).toFixed(1),margem:+(R.m.margem*100).toFixed(1),capitalDeGiro:Math.round(R.P.capGiro),diasParaReceber:R.P.dias}:null,texto:$('pp_doc').value};
+}
+async function enviar(){
+  if(!$('sd_ok').checked){toast('Marque que revisou o texto.');return;}
+  if(!$('pp_doc').value.trim())gerar();
+  const pk=pacote();let st='fila',msg;
+  if(jur.hook){try{const r=await fetch(jur.hook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pk)});st=r.ok?'enviada':'falha';}catch(e){st='falha';}}
+  const ok=st==='enviada';
+  envios.unshift({assunto:pk.assunto.slice(0,60),valor:brl(pk.valorPretendido),quando:new Date().toLocaleString('pt-BR'),status:ok?'Enviada':'Na fila',step:ok?1:0,pk});
+  store.set('envios',envios.map(e=>Object.assign({},e,{pk:undefined})));renderEnv();
+  msg=ok?'Enviado ao escritório. Você será avisado quando ele receber.':st==='falha'?'Sem conexão com o servidor do escritório (no protótipo a rede é bloqueada). O pacote ficou na fila. Use «Abrir no meu e-mail» para enviar agora.':'Pacote pronto e na fila. Falta a equipe cadastrar o endereço de envio do escritório (back-end).';
+  $('sd_msg').textContent=msg;toast(ok?'Petição enviada.':'Petição na fila.');
+}
+$('sd_go').addEventListener('click',enviar);
+$('sd_mail').addEventListener('click',()=>{
+  const pk=pacote(),body=pk.texto.slice(0,6000);
+  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(jur.email||'')+'?subject='+encodeURIComponent(pk.assunto)+'&body='+encodeURIComponent(body);
+  document.body.appendChild(a);a.click();a.remove();if(!jur.email)toast('E-mail do escritório não cadastrado. Preencha o destinatário no seu e-mail.');
+});
+$('sd_dl').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pacote(),null,2)],{type:'application/json'}));a.download='peticao-pacote.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('sd_sim').addEventListener('click',()=>{if(!envios.length){toast('Envie primeiro.');return;}envios[0].step=Math.min(4,envios[0].step+1);envios[0].status=STEPS[envios[0].step]+' (simulado)';store.set('envios',envios.map(e=>Object.assign({},e,{pk:undefined})));renderEnv();});
+renderEnv();
 
 applySimpleFill();renderSrc();renderParts();renderPipe();renderAcervo();renderCtr();drawDash();applyRules();gerar();applyAdmin();if(window.calc)window.calc();
 showTab(location.hash.slice(1));
