@@ -109,8 +109,10 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
   <div class="tabs" role="tablist">
     <button class="tabbtn" role="tab" data-tab="painel">Painel</button>
     <button class="tabbtn" role="tab" data-tab="analise">Nova análise</button>
+    <button class="tabbtn" role="tab" data-tab="empresa">Empresa e contratos</button>
     <button class="tabbtn" role="tab" data-tab="contexto">Contexto e IA (RAG)</button>
     <button class="tabbtn" role="tab" data-tab="acervo">Acervo de decisões</button>
+    <button class="tabbtn" role="tab" data-tab="proposta">Proposta de parceria</button>
   </div>
 </header>
 
@@ -269,6 +271,42 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 </main>
 </section>
 
+
+<!-- ============ EMPRESA ============ -->
+<section id="tab-empresa" class="tab">
+<div class="wrap">
+  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Dados públicos da empresa coletados por CNPJ (BrasilAPI e PNCP) e levantamento em fontes abertas. <b>A validar</b> na Receita Federal e no PNCP. Importe o <b>contratos.csv</b> gerado pelo coletor para ampliar a lista. A consulta ao vivo roda no sistema da empresa (backend), não nesta página.</div>
+  <div class="twocol">
+    <div class="card">
+      <h2>Cadastro (editável)</h2>
+      <div class="grid">
+        <label>Razão social<input id="em_razao"></label>
+        <label>CNPJ<input id="em_cnpj"></label>
+        <label>Abertura<input id="em_abertura"></label>
+        <label>Situação<input id="em_situacao"></label>
+        <label>Sede<input id="em_sede"></label>
+        <label>Filial<input id="em_filial"></label>
+      </div>
+      <p class="hint">Fontes: Receita Federal via BrasilAPI e cadastros públicos de CNPJ.</p>
+    </div>
+    <div class="card">
+      <h2>Resumo dos contratos</h2>
+      <div id="em_kpis" class="kpis" style="margin-bottom:0"></div>
+      <label style="margin-top:14px">Importar contratos.csv do coletor<input id="em_csv" type="file" accept=".csv,.txt"></label>
+      <div id="em_csvmsg" class="hint"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Contratos públicos (editável)</h2>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Órgão</th><th>Objeto</th><th>Valor (R$)</th><th>Data / vigência</th><th>Fonte</th><th></th></tr></thead>
+      <tbody id="em_tab"></tbody>
+    </table></div>
+    <div class="row-actions"><button id="em_add">+ Adicionar contrato</button></div>
+  </div>
+</div>
+</section>
+
 <!-- ============ CONTEXTO / RAG ============ -->
 <section id="tab-contexto" class="tab">
 <div class="wrap">
@@ -344,6 +382,38 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
   </div>
 </div>
 </section>
+
+<!-- ============ PROPOSTA ============ -->
+<section id="tab-proposta" class="tab">
+<div class="wrap">
+  <div class="note" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;color:var(--mut);font-size:13px">Monta um <b>rascunho</b> de proposta de parceria com os dados da plataforma. Todo o texto é editável. Não é peça jurídica: revisar com o jurídico antes de enviar. As condições do parceiro devem ser validadas com ele.</div>
+  <div class="twocol">
+    <div class="card">
+      <h2>Dados da proposta</h2>
+      <div class="grid">
+        <label>Parceiro<input id="pp_parc" value="Primo Capital"></label>
+        <label>Tipo de operação
+          <select id="pp_tipo"><option>Antecipação de recebíveis de medições</option><option>Linha de capital de giro para contratos ganhos</option><option>Garantias e seguro-garantia</option><option>Parceria estratégica (outra)</option></select></label>
+        <label>Valor pretendido (R$)<input id="pp_valor" type="number" step="100000"></label>
+        <label>Prazo (meses)<input id="pp_prazo" type="number" value="24"></label>
+        <label>Responsável pela assinatura<input id="pp_resp" value="[Nome e cargo]"></label>
+      </div>
+      <h3>Contratos de referência</h3>
+      <div id="pp_sel"></div>
+      <h3>Garantias e contrapartidas oferecidas</h3>
+      <div id="pp_gar"></div>
+      <label style="margin-top:12px">Observações adicionais<textarea id="pp_obs" rows="3"></textarea></label>
+      <div class="row-actions"><button id="pp_gen" class="pri">Gerar rascunho</button></div>
+    </div>
+    <div class="card">
+      <h2>Rascunho (editável)</h2>
+      <textarea id="pp_doc" rows="30" style="min-height:520px;font-size:13px"></textarea>
+      <div class="row-actions"><button id="pp_copy" class="pri">Copiar texto</button><span id="pp_msg" class="muted" style="align-self:center;font-size:12px"></span></div>
+    </div>
+  </div>
+</div>
+</section>
+
 <div id="toast" class="toast" role="status"></div>
 
 <script>
@@ -591,11 +661,12 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 const fmt1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
 
 /* ---------- abas ---------- */
-const TABS=['painel','analise','contexto','acervo'];
+const TABS=['painel','analise','empresa','contexto','acervo','proposta'];
 function showTab(n){
   if(TABS.indexOf(n)<0) n='painel';
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+n));
   document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===n)));
+  if(n==='proposta'&&window.__renderProp)window.__renderProp();
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{
   try{location.hash=b.dataset.tab}catch(e){}
@@ -775,7 +846,122 @@ $('q_go').addEventListener('click',()=>{
   $('q_out').innerHTML=html;
 });
 
-renderSrc();renderPipe();renderAcervo();drawDash();
+
+/* ---------- empresa e contratos ---------- */
+const EM0={razao:'ESTRATEGICA ENGENHARIA LTDA',cnpj:'35.467.604/0001-27',abertura:'1991-03-05',situacao:'ATIVA',sede:'São Paulo/SP',filial:'Recife/PE (35.467.604/0009-84)'};
+const em=Object.assign({},EM0,store.get('em',{}));
+['razao','cnpj','abertura','situacao','sede','filial'].forEach(k=>{const el=$('em_'+k);el.value=em[k];el.addEventListener('input',()=>{em[k]=el.value;store.set('em',em);});});
+const CT0=[
+ {orgao:'DNIT, sede (DF)',objeto:'Contrato publicado no PNCP (objeto: ver contratos.csv)',valor:38540741.61,data:'Assinado em 2026-11-23',fonte:'PNCP, coletor por CNPJ',sel:true},
+ {orgao:'Infra S.A.',objeto:'Projeto básico e executivo da Transnordestina, trecho Suape–Salgueiro (consórcio com a Prosul, 50%)',valor:15217000,data:'Contratado em 2024-09',fonte:'Imprensa (Revista Ferroviária)',sel:true},
+ {orgao:'DER/SE',objeto:'Engenharia consultiva, apoio técnico-operacional (PJ-029-2025)',valor:25600000,data:'2025-05-16 a 2026-05-16',fonte:'Portal do DER/SE',sel:true},
+ {orgao:'DER/SE',objeto:'Anteprojeto da SE-170, OAEs, ETP e EIA/RIMA em Itabaiana',valor:2400000,data:'Vigência até 2027-05-20',fonte:'Portal do DER/SE',sel:false},
+ {orgao:'DNIT (PI)',objeto:'Serviços técnicos da duplicação da BR-343, Teresina–Altos',valor:8312422.41,data:'Homologado em 2026-04 (contrato não localizado no PNCP)',fonte:'Imprensa (GP1)',sel:false}];
+let ctr=store.get('ctr',CT0);
+const brl=v=>'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderCtr(){
+  $('em_tab').innerHTML=ctr.map((r,i)=>`<tr>
+   <td><input data-ci="${i}" data-k="orgao" value="${esc(r.orgao)}" style="min-width:120px"></td>
+   <td><input data-ci="${i}" data-k="objeto" value="${esc(r.objeto)}" style="min-width:300px"></td>
+   <td><input type="number" step="0.01" data-ci="${i}" data-k="valor" value="${r.valor}" style="width:150px"></td>
+   <td><input data-ci="${i}" data-k="data" value="${esc(r.data)}" style="min-width:150px"></td>
+   <td><input data-ci="${i}" data-k="fonte" value="${esc(r.fonte)}" style="min-width:140px"></td>
+   <td><button data-delc="${i}" aria-label="Remover">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nenhum contrato.</td></tr>';
+  const tot=ctr.reduce((s,r)=>s+(Number(r.valor)||0),0),orgs=new Set(ctr.map(r=>r.orgao));
+  $('em_kpis').innerHTML=[['Contratos',ctr.length,''],['Valor somado','R$ '+(tot/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi','soma dos valores listados'],['Órgãos',orgs.size,'']].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  if(window.__renderProp)window.__renderProp();
+}
+$('em_tab').addEventListener('input',e=>{const t=e.target;if(t.dataset.ci===undefined)return;const k=t.dataset.k;ctr[+t.dataset.ci][k]=k==='valor'?(parseFloat(t.value)||0):t.value;store.set('ctr',ctr);});
+$('em_tab').addEventListener('change',e=>{if(e.target.dataset.ci!==undefined)renderCtr();});
+$('em_tab').addEventListener('click',e=>{const d=e.target.dataset.delc;if(d===undefined)return;ctr.splice(+d,1);store.set('ctr',ctr);renderCtr();});
+$('em_add').addEventListener('click',()=>{ctr.push({orgao:'Órgão',objeto:'',valor:0,data:'',fonte:'',sel:false});store.set('ctr',ctr);renderCtr();});
+function parseCsv(txt){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===';'||c===','&&false){row.push(cur);cur=''}
+    else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(c!=='\r')cur+=c;}
+  if(cur||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+$('em_csv').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const rows=parseCsv((await f.text()).replace(/^﻿/,'')),h=rows.shift().map(s=>s.trim());
+    const ix=n=>h.indexOf(n);let add=0,dup=0;
+    rows.filter(r=>r.length>3).forEach(r=>{
+      const o={orgao:r[ix('orgao_nome')]||'',objeto:r[ix('objeto')]||'',valor:parseFloat(r[ix('valor_global')])||0,data:r[ix('data_assinatura')]||'',fonte:'PNCP (coletor)',sel:true};
+      if(ctr.some(c=>c.valor===o.valor&&c.data.indexOf(o.data)>=0&&o.data)){dup++;return;}
+      ctr.unshift(o);add++;});
+    store.set('ctr',ctr);renderCtr();
+    $('em_csvmsg').textContent=`${add} contrato(s) importado(s)${dup?`, ${dup} já existia(m)`:''}.`;
+  }catch(err){$('em_csvmsg').textContent='Não foi possível ler o arquivo. Use o contratos.csv gerado pelo coletor.';}
+});
+
+/* ---------- proposta de parceria ---------- */
+const GAR=['Cessão dos recebíveis do contrato financiado','Conta vinculada para recebimento das medições','Seguro-garantia contratado','Acesso do parceiro ao painel de medições e prazos de pagamento','Relatório mensal de execução e recebimento'];
+const garOn=store.get('gar',[true,true,false,true,true]);
+$('pp_gar').innerHTML=GAR.map((g,i)=>`<div class="toggle"><input type="checkbox" id="gar${i}" data-gi="${i}" ${garOn[i]?'checked':''}><label for="gar${i}" style="font-size:14px;color:var(--ink)">${esc(g)}</label></div>`).join('');
+$('pp_gar').addEventListener('change',e=>{const i=e.target.dataset.gi;if(i===undefined)return;garOn[+i]=e.target.checked;store.set('gar',garOn);});
+window.__renderProp=function(){
+  $('pp_sel').innerHTML=ctr.map((r,i)=>`<div class="toggle"><input type="checkbox" id="sel${i}" data-sel="${i}" ${r.sel?'checked':''}><label for="sel${i}" style="font-size:14px;color:var(--ink)">${esc(r.orgao)} · ${brl(r.valor)}</label><small>${esc(r.data)}</small></div>`).join('')||'<p class="hint">Cadastre contratos na aba Empresa e contratos.</p>';
+};
+$('pp_sel').addEventListener('change',e=>{const i=e.target.dataset.sel;if(i===undefined)return;ctr[+i].sel=e.target.checked;store.set('ctr',ctr);});
+function capGiro(){try{const P=window.params?params():null;return P?P:null;}catch(e){return null;}}
+function gerar(){
+  const P=capGiro();
+  const sel=ctr.filter(c=>c.sel),tot=sel.reduce((s,c)=>s+(Number(c.valor)||0),0);
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const valor=parseFloat($('pp_valor').value)||(P?Math.round(P.capGiro/100000)*100000:0);
+  if(!$('pp_valor').value&&valor)$('pp_valor').value=valor;
+  const gar=GAR.filter((g,i)=>garOn[i]).map(g=>'- '+g).join('\n')||'- A definir';
+  const L=[];
+  L.push(`PROPOSTA DE PARCERIA — ${$('pp_tipo').value.toUpperCase()}`);
+  L.push(`Para: ${$('pp_parc').value}`);
+  L.push(`De: ${em.razao}, CNPJ ${em.cnpj}`);
+  L.push(`Data: ${hoje}`);
+  L.push('');
+  L.push('1. APRESENTAÇÃO');
+  L.push(`A ${em.razao}, com sede em ${em.sede} e filial em ${em.filial}, atua desde ${em.abertura.slice(0,4)} em engenharia consultiva: projetos, supervisão e gerenciamento de obras de infraestrutura. Situação cadastral: ${em.situacao}.`);
+  L.push(cx.perfil?'Perfil: '+cx.perfil:'');
+  L.push('');
+  L.push('2. CONTRATOS DE REFERÊNCIA');
+  L.push(sel.length?sel.map(c=>`- ${c.orgao}: ${c.objeto||'objeto a detalhar'} | ${brl(c.valor)} | ${c.data||'data a informar'}`).join('\n')+`\nTotal dos contratos listados: ${brl(tot)}.`:'- A informar.');
+  L.push('');
+  L.push('3. NECESSIDADE DE CAPITAL DE GIRO');
+  if(P){
+    L.push(`Contrato-modelo analisado na plataforma: ${$('nome').value}, com custo direto estimado de ${brl(P.custo)} em ${P.meses} meses.`);
+    L.push(`Ciclo de recebimento considerado: ${P.dias} dias (medição ${num('dmed')}, pagamento ${num('dpag')}, atraso médio histórico ${num('datr')}).`);
+    L.push(`Capital de giro estimado para sustentar a operação até o primeiro recebimento: ${brl(P.capGiro)}.`);
+  }else L.push('Estimativa a partir da análise do contrato-modelo.');
+  L.push('');
+  L.push('4. PROPOSTA');
+  L.push(`Operação: ${$('pp_tipo').value}. Valor pretendido: ${brl(valor)}. Prazo: ${$('pp_prazo').value||'a definir'} meses. Condições financeiras, taxas e limites a definir entre as partes.`);
+  L.push('');
+  L.push('5. GARANTIAS E CONTRAPARTIDAS OFERECIDAS');
+  L.push(gar);
+  L.push('');
+  L.push('6. TRANSPARÊNCIA DE DADOS');
+  L.push('A empresa mantém uma plataforma de inteligência em licitações que consolida medições, prazos de pagamento por órgão e resultados dos contratos. O acesso do parceiro seria definido em contrato, com confidencialidade e observância da LGPD.');
+  L.push('');
+  L.push('7. PRÓXIMOS PASSOS');
+  L.push('- Reunião de apresentação da empresa e da plataforma.\n- Troca de documentos e dados dos contratos de referência.\n- Simulação da operação com dados reais de um contrato.\n- Definição de condições e minuta contratual, com revisão jurídica das partes.');
+  if($('pp_obs').value.trim()){L.push('');L.push('OBSERVAÇÕES');L.push($('pp_obs').value.trim());}
+  L.push('');
+  L.push('Atenciosamente,');
+  L.push($('pp_resp').value);
+  L.push(em.razao);
+  L.push('');
+  L.push('Rascunho para revisão. Os dados dos contratos vêm de fontes públicas e devem ser conferidos antes do envio.');
+  $('pp_doc').value=L.join('\n');
+}
+$('pp_gen').addEventListener('click',()=>{gerar();toast('Rascunho gerado. Revise e edite o texto.');});
+$('pp_copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('pp_doc').value);$('pp_msg').textContent='Copiado.';}catch(e){$('pp_msg').textContent='Não foi possível copiar. Selecione o texto e use Ctrl + C.';}
+  setTimeout(()=>$('pp_msg').textContent='',2500);
+});
+
+renderSrc();renderPipe();renderAcervo();renderCtr();drawDash();gerar();
 showTab(location.hash.slice(1));
 })();
 </script>
