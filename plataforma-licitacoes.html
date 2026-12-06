@@ -635,6 +635,14 @@ details.det{border-radius:6px}
     <div class="card"><h2>Cenários de desconto</h2><div class="tbl-scroll"><table><thead><tr><th>Desconto</th><th>Preço</th><th>Lucro</th><th>Margem</th><th>Situação</th></tr></thead><tbody id="ob_sc"></tbody></table></div><p class="hint">Quanto maior o desconto, maior a chance de ganhar e menor a margem. Escolha o ponto de equilíbrio dentro da faixa recomendada.</p></div>
   </div>
   <div class="card">
+    <h2>Riscos da obra e reserva</h2>
+    <p class="hint" style="margin:0 0 10px">Baseado nas lições de obras anteriores (rocha, chuva em encosta, concorrência local, caixa curto). Probabilidades e impactos são hipóteses: ajuste com a equipe técnica. A reserva entra no custo e reduz o desconto possível.</p>
+    <div class="tbl-scroll"><table><thead><tr><th>Risco</th><th>Chance (%)</th><th>Impacto (% do custo direto)</th><th>Reserva</th><th>Origem</th></tr></thead><tbody id="ob_rk"></tbody></table></div>
+    <label class="toggle" style="flex-direction:row;align-items:center;font-size:14px;color:var(--ink);margin-top:8px"><input type="checkbox" id="ob_rkon" checked style="width:auto"> Incluir a reserva de riscos no custo</label>
+    <div id="ob_rksum" class="hint"></div>
+    <h3>Antes de decidir</h3><div id="ob_chk"></div>
+  </div>
+  <div class="card">
     <h2>Prazo da obra × custo</h2>
     <p class="hint" style="margin:0 0 10px">Quanto o custo sobe se a obra for feita em menos tempo, e quanto cai se levar mais. Os percentuais abaixo são hipóteses a validar com a engenharia da obra.</p>
     <div class="grid">
@@ -1428,7 +1436,12 @@ const KBX=[
 {id:29,cat:'plataforma',tit:'Como a plataforma calcula a chance de ganhar',tags:'chance ganhar probabilidade vencer calculo modelo heuristica concorrentes nota desconto',res:'A chance parte de uma taxa base e sobe ou desce conforme concorrentes, aderência, desconto, nota técnica, relacionamento e região.',txt:'É uma estimativa por regras, não uma previsão exata. Cada concorrente acima de 6 reduz a chance. Mais nota técnica ajuda em técnica e preço. Mais desconto ajuda no menor preço. Calibre com resultados reais depois que houver histórico.',src:'Modelo da plataforma'},
 {id:30,cat:'plataforma',tit:'Como a plataforma calcula lucro e preço mínimo',tags:'lucro margem preco minimo calculo impostos overhead seguro custo provisao',res:'Lucro = preço − impostos − estrutura − seguro − custo − reserva de risco − juros do capital de giro.',txt:'O preço mínimo é o menor preço que ainda entrega a meta de lucro. Abaixo dele, a margem fica menor que a meta. Impostos e estrutura vêm das premissas editáveis no modo detalhado. Confirme os percentuais com a contabilidade.',src:'Modelo da plataforma'},
 {id:31,cat:'plataforma',tit:'Como a plataforma calcula o dinheiro para sustentar o contrato',tags:'capital giro investimento caixa sustentar dinheiro prazo receber custo mensal',res:'Dinheiro necessário = custo mensal × (dias até receber ÷ 30 + meses de mobilização).',txt:'Quanto maior o prazo de recebimento, mais capital de giro. Se o caixa disponível for menor que o necessário, a plataforma sugere reforço de caixa ou antecipação de recebíveis.',src:'Modelo da plataforma'},
-{id:32,cat:'plataforma',tit:'O que significa a nota geral e o veredito',tags:'nota geral veredito disputar cuidado nao disputar score pesos',res:'A nota geral (0 a 100) soma sete critérios com pesos. Disputar exige nota 70 ou mais e lucro na meta.',txt:'Pesos: chance 20, lucro 25, capacidade 15, investimento 10, prazo 15, riscos 15. Entre 50 e 70, ou com pendências, o veredito é «com cuidado». Impedimentos levam a «não disputar». A decisão final é sempre humana.',src:'Modelo da plataforma'}
+{id:32,cat:'plataforma',tit:'O que significa a nota geral e o veredito',tags:'nota geral veredito disputar cuidado nao disputar score pesos',res:'A nota geral (0 a 100) soma sete critérios com pesos. Disputar exige nota 70 ou mais e lucro na meta.',txt:'Pesos: chance 20, lucro 25, capacidade 15, investimento 10, prazo 15, riscos 15. Entre 50 e 70, ou com pendências, o veredito é «com cuidado». Impedimentos levam a «não disputar». A decisão final é sempre humana.',src:'Modelo da plataforma'},
+{id:33,cat:'empresa',tit:'Lição: rocha não prevista em obra',tags:'rocha solo sondagem imprevisto prejuizo licao',res:'Uma obra com rocha não avaliada antes gerou perda relevante. Faça sondagem e visita técnica antes de fechar o preço.',txt:'Inclua reserva de risco para solo e rocha no custo. Se o edital não traz sondagem, peça esclarecimento ou precifique com margem de segurança.',src:'Relato interno (áudios), não verificado'},
+{id:34,cat:'empresa',tit:'Lição: chuva e encostas',tags:'chuva encosta clima cronograma prejuizo licao logistica',res:'Contrato fechado perto do período de chuvas teve atraso e prejuízo.',txt:'Cruze o cronograma com o período chuvoso. Obras em encosta ou bairro de difícil acesso pedem mais tempo, estoque e logística.',src:'Relato interno (áudios), não verificado'},
+{id:35,cat:'empresa',tit:'Lição: perda por preço e proximidade local',tags:'desconto concorrente local articulacao preco perdida licao',res:'Em uma disputa com forte redução de preço, a vaga ficou com concorrente mais próximo do órgão e com preço menor.',txt:'Considere a proximidade e o relacionamento local dos concorrentes. Desconto alto sem custo local baixo não garante vitória.',src:'Relato interno (áudios), não verificado'},
+{id:36,cat:'empresa',tit:'Lição: prazo de 18 contra 24 meses',tags:'prazo 18 24 meses encurtar custo fixo material frente de obra licao',res:'Encurtar o prazo reduz o custo fixo mensal, mas exige planejamento para não faltar material nem estourar frentes de obra.',txt:'Use a seção Prazo × custo do Orçamento de obra para comparar. Só vale se o edital permitir antecipar.',src:'Relato interno (áudios), não verificado'},
+{id:37,cat:'plataforma',tit:'Como tratar os números da IA',tags:'ia alucinar triagem conferencia tecnica dado concreto projeto custos locais',res:'Os números da IA são triagem e orientação. Sem projeto, especificações, condições do terreno e custos locais, podem estar errados.',txt:'Confira com a engenharia e com cotações reais antes de decidir. A plataforma sinaliza como exemplo todo dado que ainda não veio do edital.',src:'Modelo da plataforma'}
 ];
 
 const CAT={lei:['','Lei'],mercado:['','Mercado'],empresa:['','Empresa'],plataforma:['','Plataforma'],dados:['','Seus dados']};
@@ -1522,6 +1535,30 @@ function ctxHtml(){
 window.__ctxBox=function(){const o=$('simple_out');if(!o)return;o.insertAdjacentHTML('beforeend',ctxHtml());const b=$('ctx_ask');if(b)b.onclick=()=>{try{location.hash='consultar'}catch(e){}showTab('consultar');};};
 
 /* ---------- orçamento de obra ---------- */
+
+let RK=store.get('obra_rk',[
+ {n:'Rocha ou solo diferente do previsto',p:20,i:8,o:'Obra anterior com rocha não prevista gerou perda relevante (relato interno).'},
+ {n:'Chuva forte e encosta',p:40,i:5,o:'Contrato fechado perto do período chuvoso: chuva atrasou e gerou prejuízo (relato interno).'},
+ {n:'Acesso e logística (bairro, encosta)',p:30,i:3,o:'Frentes em área de difícil acesso encarecem o transporte e o estoque.'},
+ {n:'Atraso de pagamento do órgão',p:30,i:2,o:'Custo do capital de giro até receber.'},
+ {n:'Alta de preço de materiais',p:35,i:3,o:'Material comprado depois de fechar o preço.'},
+ {n:'Caixa curto e garantias',p:20,i:1,o:'Qualquer imprevisto aperta o caixa rápido se a margem for pequena.'}]);
+const CHK=['Visita técnica e sondagem do solo antes de fechar o preço','Cronograma cruzado com o período de chuvas','Concorrentes locais e proximidade com o órgão','Fôlego de caixa e custo das garantias (seguro-garantia)','Margem mínima alinhada com a diretoria e a parte técnica','Números da IA tratados como triagem e conferidos pela engenharia'];
+let chk=store.get('obra_chk',CHK.map(()=>false));
+function obRes(){return ob_rkon_on()?RK.reduce((s,r)=>s+obItems()*(r.p/100)*(r.i/100),0):0;}
+function ob_rkon_on(){const e=$('ob_rkon');return e?e.checked:true;}
+function obItems(){return ob.reduce((s,r)=>s+r.q*r.c,0);}
+function obC(){return obItems()+obRes();}
+function rkRender(){
+  const base=obItems();
+  $('ob_rk').innerHTML=RK.map((r,i)=>`<tr><td><input data-rk="${i}" data-k="n" value="${esc(r.n)}" style="min-width:210px"></td><td><input type="number" step="1" data-rk="${i}" data-k="p" value="${r.p}" style="width:70px"></td><td><input type="number" step="0.5" data-rk="${i}" data-k="i" value="${r.i}" style="width:70px"></td><td id="rkv${i}">${R$(base*r.p/100*r.i/100)}</td><td style="font-size:12px;color:var(--mut)">${esc(r.o)}</td></tr>`).join('');
+  rkSum();
+  $('ob_chk').innerHTML=CHK.map((t,i)=>`<label class="toggle" style="flex-direction:row;align-items:center;font-size:14px;color:var(--ink);font-weight:400"><input type="checkbox" data-ck="${i}" ${chk[i]?'checked':''} style="width:auto"> ${esc(t)}</label>`).join('');
+}
+function rkSum(){const base=obItems(),tot=RK.reduce((s,r)=>s+base*r.p/100*r.i/100,0);RK.forEach((r,i)=>{const c=$('rkv'+i);if(c)c.textContent=R$(base*r.p/100*r.i/100);});$('ob_rksum').innerHTML=`Reserva esperada: <b>${R$(tot)}</b> (${pct(tot/(base||1),1)} do custo direto). ${ob_rkon_on()?'Incluída no custo.':'Não incluída no custo.'}`;}
+$('ob_rk').addEventListener('input',e=>{const t=e.target,i=t.dataset.rk;if(i===undefined)return;RK[+i][t.dataset.k]=t.dataset.k==='n'?t.value:(parseFloat(t.value)||0);store.set('obra_rk',RK);rkSum();obCalc();});
+$('ob_rkon').addEventListener('change',()=>{rkSum();obCalc();});
+$('ob_chk').addEventListener('change',e=>{const i=e.target.dataset.ck;if(i===undefined)return;chk[+i]=e.target.checked;store.set('obra_chk',chk);});
 const OB0=[{d:'Concreto usinado fck 30 MPa (exemplo)',u:'m³',q:420,o:520,r:505,c:350,v:0},{d:'Aço CA-50 (exemplo)',u:'kg',q:38000,o:9.1,r:8.6,c:6.2,v:0},{d:'Alvenaria de bloco cerâmico (exemplo)',u:'m²',q:2600,o:92,r:88,c:65,v:0},{d:'Revestimento cerâmico (exemplo)',u:'m²',q:1800,o:78,r:70,c:45,v:0}];
 let ob=store.get('obra',OB0);
 const obv=id=>parseFloat($(id).value)||0;
@@ -1538,7 +1575,7 @@ function obRows(){
 }
 function obCalc(){
   const imp=obv('ob_imp')/100,adm=obv('ob_adm')/100,mar=obv('ob_mar')/100,lim=obv('ob_lim')/100;
-  const O=ob.reduce((s,r)=>s+r.q*r.o,0),C=ob.reduce((s,r)=>s+r.q*r.c,0),Ref=ob.reduce((s,r)=>s+r.q*(r.r||r.o),0);
+  const O=ob.reduce((s,r)=>s+r.q*r.o,0),C=obC(),Ref=ob.reduce((s,r)=>s+r.q*(r.r||r.o),0);
   const f=1-imp-adm;
   const lucroDe=d=>O*(1-d)*f-C;
   const pmin=C/(f-mar),dmg=O>0?1-pmin/O:0;
@@ -1565,7 +1602,7 @@ function obCalc(){
     lost+=`<p class="hint">Pelos itens: total da vencedora ${R$(V)}. ${worse} item(ns) em que o preço dela ficou abaixo do nosso custo.</p>`;}
   $('ob_lost').innerHTML=lost;
 }
-function obAll(){obRows();obCalc();}
+function obAll(){obRows();rkRender();obCalc();}
 $('ob_rows').addEventListener('input',e=>{const t=e.target,i=t.dataset.ob;if(i===undefined)return;ob[+i][t.dataset.k]=(t.dataset.k==='d'||t.dataset.k==='u')?t.value:(parseFloat(t.value)||0);obSave();obCalc();});
 $('ob_rows').addEventListener('change',obRows);
 $('ob_rows').addEventListener('click',e=>{const d=e.target.dataset.obdel;if(d===undefined)return;ob.splice(+d,1);obSave();obAll();});
@@ -1596,7 +1633,7 @@ function obF(T,T0,C,ind,a,b,s){
 }
 function obPrazo(){
   const T0=Math.max(1,obv('ob_T0')),ind=obv('ob_ind')/100,a=obv('ob_a')/100,b=obv('ob_b')/100,s=obv('ob_s')/100;
-  const O=ob.reduce((x,r)=>x+r.q*r.o,0),C=ob.reduce((x,r)=>x+r.q*r.c,0);
+  const O=ob.reduce((x,r)=>x+r.q*r.o,0),C=obC();
   const imp=obv('ob_imp')/100,adm=obv('ob_adm')/100,P=O*(1-obv('ob_dsel')/100);
   if(C<=0){$('ob_pz').innerHTML='<tr><td colspan="7" class="muted">Informe os custos dos itens.</td></tr>';$('ob_chart').innerHTML='';$('ob_pzmsg').textContent='';return;}
   const fs=[-0.4,-0.3,-0.25,-0.2,-0.15,-0.1,-0.05,0,0.1,0.25,0.5];
@@ -1613,7 +1650,7 @@ function obPrazo(){
   $('ob_pzmsg').innerHTML=`Menor custo total: <b>${best.T} meses</b> (${R$(best.tot)}, ${best.tot<base?R$(base-best.tot)+' a menos':'igual ao edital'}). `+(best.T<T0?'Terminar antes compensa porque o canteiro custa menos do que a aceleração.':best.T>T0?'Estender o prazo reduz o custo direto, mas o edital costuma fixar o prazo.':'No prazo do edital o custo é o menor com estas hipóteses.')+' Prazo contratual fixo no edital: só dá para antecipar se o edital permitir, e a antecipação não aumenta a receita.';
 }
 function obMet(){
-  const T0=Math.max(1,obv('ob_T0')),ind=obv('ob_ind')/100,C=ob.reduce((x,r)=>x+r.q*r.c,0);
+  const T0=Math.max(1,obv('ob_T0')),ind=obv('ob_ind')/100,C=obC();
   $('ob_met').innerHTML='';if(C<=0){$('ob_metmsg').textContent='Informe os custos dos itens.';return;}
   const base=C+ind*C*T0;
   const rows=met.map((m,i)=>{const T=T0*(1+m.dt/100),tot=C*(1+m.dc/100)+ind*C*T;return {m,i,T,tot,nod:!m.dc&&!m.dt&&!m.k};});
