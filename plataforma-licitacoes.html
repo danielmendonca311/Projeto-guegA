@@ -244,6 +244,7 @@ details.det{border-radius:6px}
     <div class="navlbl">Operação</div>
     <button class="tabbtn" role="tab" data-tab="painel">Painel</button>
     <button class="tabbtn" role="tab" data-tab="analise">Análise de licitação</button>
+    <button class="tabbtn" role="tab" data-tab="obra">Orçamento de obra</button>
     <button class="tabbtn" role="tab" data-tab="proposta">Petição</button>
     <div class="navlbl">Referência</div>
     <button class="tabbtn" role="tab" data-tab="consultar">Base de conhecimento</button>
@@ -607,6 +608,44 @@ details.det{border-radius:6px}
 </div>
 </section>
 
+<!-- ============ OBRA ============ -->
+<section id="tab-obra" class="tab">
+<div class="wrap">
+  <div class="helper">Cole a planilha de materiais do edital (colunas: item, unidade, quantidade, preço orçado pelo órgão, preço de referência, nosso custo, preço do vencedor). Os valores abaixo são exemplos: substitua pelos reais na segunda-feira.</div>
+  <div class="card">
+    <h2>Licitação e premissas</h2>
+    <div class="grid">
+      <label>Licitação<input id="ob_nome" value="Prefeitura do Cabo de Santo Agostinho — 18/12/2026"></label>
+      <label>Impostos sobre o preço (%)<input id="ob_imp" type="number" step="0.1" value="10"></label>
+      <label>Despesas indiretas e administração (%)<input id="ob_adm" type="number" step="0.1" value="8"></label>
+      <label>Margem mínima aceitável (%)<input id="ob_mar" type="number" step="0.1" value="8"></label>
+      <label>Limite de preço baixo demais (%)<input id="ob_lim" type="number" step="0.1" value="25"></label>
+      <label>Tolerância do preço orçado vs referência (%)<input id="ob_tol" type="number" step="1" value="15"></label>
+    </div>
+    <p class="hint">Impostos e despesas são exemplos: confirme com a contabilidade. O limite de 25% vem da regra de 75% do valor orçado para obras (Lei 14.133, art. 59, §4º). Confirme no edital.</p>
+  </div>
+  <div class="card">
+    <h2>Itens da obra</h2>
+    <div class="tbl-scroll"><table><thead><tr><th>Item</th><th>Un.</th><th>Qtd.</th><th>Orçado órgão (un.)</th><th>Referência (un.)</th><th>Nosso custo (un.)</th><th>Vencedor (un.)</th><th>Situação</th><th></th></tr></thead><tbody id="ob_rows"></tbody></table></div>
+    <div class="row-actions"><button id="ob_add">+ Adicionar item</button></div>
+    <details class="det"><summary>Importar planilha (colar do Excel)</summary><div class="inner"><textarea id="ob_paste" rows="5" placeholder="Cole aqui as linhas copiadas do Excel (separadas por tab ou ponto e vírgula)"></textarea><div class="row-actions"><button class="pri" id="ob_imp_go">Importar linhas</button><button id="ob_clear">Limpar itens</button></div></div></details>
+  </div>
+  <div class="twocol">
+    <div class="card"><h2>Resultado</h2><div id="ob_res"></div></div>
+    <div class="card"><h2>Cenários de desconto</h2><div class="tbl-scroll"><table><thead><tr><th>Desconto</th><th>Preço</th><th>Lucro</th><th>Margem</th><th>Situação</th></tr></thead><tbody id="ob_sc"></tbody></table></div><p class="hint">Quanto maior o desconto, maior a chance de ganhar e menor a margem. Escolha o ponto de equilíbrio dentro da faixa recomendada.</p></div>
+  </div>
+  <div class="card">
+    <h2>Concorrência perdida (comparação com a vencedora)</h2>
+    <div class="grid">
+      <label>Nossa proposta (R$ total)<input id="ob_pn" type="number" step="1000"></label>
+      <label>Proposta vencedora (R$ total)<input id="ob_pv" type="number" step="1000"></label>
+    </div>
+    <div id="ob_lost" style="margin-top:10px"></div>
+    <p class="hint">Se preencher a coluna «Vencedor (un.)» nos itens, a plataforma também compara item a item (soma pela quantidade).</p>
+  </div>
+</div>
+</section>
+
 <!-- ============ PROPOSTA ============ -->
 <section id="tab-proposta" class="tab">
 <div class="wrap">
@@ -898,8 +937,8 @@ const fmt1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
 
 /* ---------- abas ---------- */
 let admin=false;try{admin=localStorage.getItem('plat_admin')==='1'}catch(e){}
-const TABS=['painel','analise','empresa','consultar','contexto','acervo','proposta'];
-const HEAD={painel:['Painel de licitações','Oportunidades em andamento e decisão recomendada para cada uma.'],analise:['Análise de licitação','Preencha os dados do edital. O parecer é calculado em tempo real.'],proposta:['Petição','Elaboração do texto e envio ao escritório jurídico parceiro.'],consultar:['Base de conhecimento','Consulta à legislação, ao mercado e às premissas da plataforma.'],empresa:['Dados da empresa','Cadastro, contratos de referência e importação de dados.'],contexto:['Administração · Contexto e IA','Parâmetros de decisão e configuração do back-end.'],acervo:['Administração · Acervo de decisões','Histórico de decisões usado como referência interna.']};
+const TABS=['painel','analise','obra','empresa','consultar','contexto','acervo','proposta'];
+const HEAD={obra:['Orçamento de obra','Custos, preço orçado, desconto máximo e comparação com a proposta vencedora.'],painel:['Painel de licitações','Oportunidades em andamento e decisão recomendada para cada uma.'],analise:['Análise de licitação','Preencha os dados do edital. O parecer é calculado em tempo real.'],proposta:['Petição','Elaboração do texto e envio ao escritório jurídico parceiro.'],consultar:['Base de conhecimento','Consulta à legislação, ao mercado e às premissas da plataforma.'],empresa:['Dados da empresa','Cadastro, contratos de referência e importação de dados.'],contexto:['Administração · Contexto e IA','Parâmetros de decisão e configuração do back-end.'],acervo:['Administração · Acervo de decisões','Histórico de decisões usado como referência interna.']};
 function showTab(n){
   if(TABS.indexOf(n)<0||((n==='contexto'||n==='acervo')&&!admin)) n='painel';
   $('pg_t').textContent=HEAD[n][0];$('pg_s').textContent=HEAD[n][1];
@@ -1457,6 +1496,66 @@ function ctxHtml(){
   return `<div class="card"><h2 style="margin-bottom:6px">Contexto para decidir</h2><p class="hint" style="margin:0 0 8px">${lead}</p>${rows.map(r=>`<div class="hit"><div class="m">${esc(r[0])}</div><div style="font-size:13.5px;margin-top:2px">${esc(r[1])}</div></div>`).join('')}<div class="row-actions"><button id="ctx_ask">Perguntar mais na base de conhecimento</button></div></div>`;
 }
 window.__ctxBox=function(){const o=$('simple_out');if(!o)return;o.insertAdjacentHTML('beforeend',ctxHtml());const b=$('ctx_ask');if(b)b.onclick=()=>{try{location.hash='consultar'}catch(e){}showTab('consultar');};};
+
+/* ---------- orçamento de obra ---------- */
+const OB0=[{d:'Concreto usinado fck 30 MPa (exemplo)',u:'m³',q:420,o:520,r:505,c:350,v:0},{d:'Aço CA-50 (exemplo)',u:'kg',q:38000,o:9.1,r:8.6,c:6.2,v:0},{d:'Alvenaria de bloco cerâmico (exemplo)',u:'m²',q:2600,o:92,r:88,c:65,v:0},{d:'Revestimento cerâmico (exemplo)',u:'m²',q:1800,o:78,r:70,c:45,v:0}];
+let ob=store.get('obra',OB0);
+const obv=id=>parseFloat($(id).value)||0;
+const R$=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+function obSave(){store.set('obra',ob);}
+function obRows(){
+  const tol=obv('ob_tol')/100;
+  $('ob_rows').innerHTML=ob.map((r,i)=>{
+    let st='Ok',cl='p-ok';
+    if(r.c>r.o){st='Orçado abaixo do nosso custo';cl='p-bad';}
+    else if(r.r>0&&r.o>r.r*(1+tol)){st='Possível sobrepreço';cl='p-warn';}
+    else if(r.r>0&&r.o<r.r*(1-tol)){st='Orçado abaixo da referência';cl='p-warn';}
+    return `<tr><td><input data-ob="${i}" data-k="d" value="${esc(r.d)}" style="min-width:200px"></td><td><input data-ob="${i}" data-k="u" value="${esc(r.u)}" style="width:56px"></td>`+['q','o','r','c','v'].map(k=>`<td><input type="number" step="any" data-ob="${i}" data-k="${k}" value="${r[k]}" style="width:98px"></td>`).join('')+`<td><span class="pill ${cl}">${st}</span></td><td><button data-obdel="${i}" aria-label="Remover">✕</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="muted">Nenhum item.</td></tr>';
+}
+function obCalc(){
+  const imp=obv('ob_imp')/100,adm=obv('ob_adm')/100,mar=obv('ob_mar')/100,lim=obv('ob_lim')/100;
+  const O=ob.reduce((s,r)=>s+r.q*r.o,0),C=ob.reduce((s,r)=>s+r.q*r.c,0),Ref=ob.reduce((s,r)=>s+r.q*(r.r||r.o),0);
+  const f=1-imp-adm;
+  const lucroDe=d=>O*(1-d)*f-C;
+  const pmin=C/(f-mar),dmg=O>0?1-pmin/O:0;
+  const dmax=Math.max(0,Math.min(dmg,lim));
+  const prej=f>0&&O>0?1-(C/f)/O:0;
+  const nb=ob.filter(r=>r.c>r.o).length;
+  const vd=O===0?'Informe os itens.':dmg<0?'Inviável: nem sem desconto atinge a margem mínima.':dmg>=lim?`Desconto máximo recomendado: ${pct(lim,0)} (limite de preço baixo demais). A margem ainda sobra.`:`Desconto máximo recomendado: ${pct(dmg,1)}. Acima disso a margem fica abaixo de ${pct(mar,0)}.`;
+  const cls=dmg<0?'bad':dmg<0.03?'warn':'ok';
+  $('ob_res').innerHTML=`<div class="vbig v-${cls}" style="margin-bottom:10px"><div class="ic">${cls==='ok'?'✓':cls==='warn'?'!':'✕'}</div><div><div class="t">${pct(dmax,1)} de desconto possível</div><div class="s">${esc(vd)}</div></div></div>
+   <div class="tiles"><div class="tile"><div class="l">Preço orçado pelo órgão</div><div class="v">${R$(O)}</div></div><div class="tile"><div class="l">Nosso custo direto</div><div class="v">${R$(C)}</div></div>
+   <div class="tile"><div class="l">Preço mínimo (margem ${pct(mar,0)})</div><div class="v">${R$(pmin)}</div><div class="s">${pct(1-pmin/(O||1),1)} abaixo do orçado</div></div><div class="tile"><div class="l">Preço de equilíbrio (lucro zero)</div><div class="v">${R$(C/(f||1))}</div><div class="s">desconto ${pct(prej,1)}</div></div></div>
+   <div class="vis"><h4>Orçado vs. referência de mercado</h4><div class="gs" style="font-size:13px">Referência total: <b style="color:var(--ink)">${R$(Ref)}</b>. O orçado do órgão está <b style="color:var(--ink)">${pct(O/(Ref||1)-1,1)}</b> ${O>=Ref?'acima':'abaixo'} da referência${Math.abs(O/(Ref||1)-1)<=obv('ob_tol')/100?', dentro do parâmetro.':', fora do parâmetro de '+obv('ob_tol')+'%.'}</div></div>
+   ${nb?`<p class="hint" style="color:var(--bad)">${nb} item(ns) com preço orçado abaixo do nosso custo. Avalie pedir esclarecimento ou impugnar.</p>`:''}`;
+  const ds=[0,.05,.10,.15,.20,.25].concat(dmax>0&&![0,.05,.1,.15,.2,.25].some(x=>Math.abs(x-dmax)<.005)?[dmax]:[]).sort((a,b)=>a-b);
+  $('ob_sc').innerHTML=ds.map(d=>{const L=lucroDe(d),P=O*(1-d),m=P>0?L/P:0;const inex=d>lim+1e-9;
+    const st=inex?['Preço baixo demais','p-bad']:L<0?['Prejuízo','p-bad']:m<mar?['Abaixo da meta','p-warn']:['Dentro da meta','p-ok'];
+    return `<tr${Math.abs(d-dmax)<.005?' class="best"':''}><td>${pct(d,1)}</td><td>${R$(P)}</td><td>${R$(L)}</td><td>${pct(m,1)}</td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`;}).join('');
+  const pn=obv('ob_pn'),pv=obv('ob_pv');let lost='<p class="hint">Preencha os dois totais para ver a diferença.</p>';
+  if(pn>0&&pv>0){const dif=pn-pv;const rv=pv*f-C;
+    lost=`<div class="tiles4"><div class="tile"><div class="l">Diferença</div><div class="v">${R$(dif)}</div><div class="s">${pct(dif/pn,2)} da nossa proposta</div></div><div class="tile"><div class="l">Desconto extra que bastaria</div><div class="v">${pct(Math.max(0,dif/pn),2)}</div><div class="s">sobre o nosso preço</div></div><div class="tile"><div class="l">Lucro se igualássemos a vencedora</div><div class="v">${R$(rv)}</div><div class="s">${pct(rv/pv,1)} do preço (com os custos acima)</div></div></div><p class="hint">${rv>=pv*mar?'Dava para cobrir a vencedora e manter a margem mínima.':rv>=0?'Cobrir a vencedora deixaria a margem abaixo da mínima.':'Cobrir a vencedora daria prejuízo com os custos informados.'}</p>`;
+  }
+  const hasV=ob.some(r=>r.v>0);
+  if(hasV){const V=ob.reduce((s,r)=>s+r.q*(r.v||r.o),0);const worse=ob.filter(r=>r.v>0&&r.c>r.v).length;
+    lost+=`<p class="hint">Pelos itens: total da vencedora ${R$(V)}. ${worse} item(ns) em que o preço dela ficou abaixo do nosso custo.</p>`;}
+  $('ob_lost').innerHTML=lost;
+}
+function obAll(){obRows();obCalc();}
+$('ob_rows').addEventListener('input',e=>{const t=e.target,i=t.dataset.ob;if(i===undefined)return;ob[+i][t.dataset.k]=(t.dataset.k==='d'||t.dataset.k==='u')?t.value:(parseFloat(t.value)||0);obSave();obCalc();});
+$('ob_rows').addEventListener('change',obRows);
+$('ob_rows').addEventListener('click',e=>{const d=e.target.dataset.obdel;if(d===undefined)return;ob.splice(+d,1);obSave();obAll();});
+$('ob_add').addEventListener('click',()=>{ob.push({d:'Novo item',u:'un',q:1,o:0,r:0,c:0,v:0});obSave();obAll();});
+['ob_imp','ob_adm','ob_mar','ob_lim','ob_tol','ob_pn','ob_pv'].forEach(id=>$(id).addEventListener('input',()=>{obCalc();if(id==='ob_tol')obRows();}));
+const pnum=s=>{s=String(s==null?'':s).trim().replace(/R\$\s?/,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0;};
+$('ob_imp_go').addEventListener('click',()=>{
+  const lines=$('ob_paste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let n=0;
+  lines.forEach(l=>{const c=l.split(/\t|;/);if(c.length<3)return;const q=pnum(c[2]);if(!q&&!pnum(c[3]))return;ob.push({d:c[0].trim(),u:(c[1]||'').trim(),q,o:pnum(c[3]),r:pnum(c[4]),c:pnum(c[5]),v:pnum(c[6])});n++;});
+  if(!n){toast('Nenhuma linha válida. Use: item; un; qtd; orçado; referência; custo; vencedor.');return;}
+  obSave();obAll();$('ob_paste').value='';toast(n+' item(ns) importado(s).');
+});
+$('ob_clear').addEventListener('click',()=>{ob=[];obSave();obAll();});
+obAll();
 renderKb();
 
 /* ---------- escritório jurídico parceiro ---------- */
