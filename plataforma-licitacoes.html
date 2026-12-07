@@ -264,6 +264,7 @@ details.det{border-radius:6px}
   <p id="home_sum" class="sumline"></p>
   <div id="home_tiles" class="tiles4"></div>
   <div id="home_sem" class="sem" role="img" aria-label="Distribuição das decisões"></div>
+  <div class="card" id="home_obra" style="margin-top:14px"></div>
   <h2 style="margin:18px 0 6px">Licitações em andamento</h2>
   <div id="home_cards"></div>
   <p><button class="pri big" id="home_new">+ Analisar uma nova licitação</button></p>
@@ -1717,6 +1718,24 @@ $('ob_ate').addEventListener('change',ateRender);
 ateRender();
 $('ob_fcgo').addEventListener('click',()=>{const f=obv('ob_fc')/100;ob.forEach(r=>{r.c=+(r.o/BDI*f).toFixed(2);});obSave();obAll();toast('Custo ajustado para '+obv('ob_fc')+'% da referência.');});
 (function(){const d=Math.ceil((new Date('2026-12-18T09:59:00-03:00')-Date.now())/864e5);$('ob_dias').textContent=d>1?'faltam '+d+' dias':d===1?'amanhã':d===0?'hoje':'já passou';})();
+function dashObra(){
+  const el=$('home_obra');if(!el)return;
+  const imp=obv('ob_imp')/100,adm=obv('ob_adm')/100,mar=obv('ob_mar')/100,lim=obv('ob_lim')/100,f=1-imp-adm;
+  const O=ob.reduce((s,r)=>s+r.q*r.o,0),C=obC(),pmin=C/(f-mar),dmg=O>0?1-pmin/O:0,dmax=Math.max(0,Math.min(dmg,lim));
+  const n=ate.filter(a=>a.e>=a.t*0.5&&a.c>=a.t*0.5).length;
+  const d=Math.ceil((new Date('2026-12-18T09:59:00-03:00')-Date.now())/864e5);
+  const cls=dmg<0?'bad':dmg<0.03?'warn':'ok';
+  el.innerHTML=`<h2 style="margin-bottom:4px">Obra em foco: Centro TEA, S0004/2026</h2><div class="gs" style="margin-bottom:10px">Cabo de Santo Agostinho/PE · sessão em 18/12/2026, 10:00, na BNC · ${d>1?'faltam '+d+' dias':d===1?'amanhã':d===0?'hoje':'já passou'}</div>
+  <div class="tiles4"><div class="tile"><div class="l">Preço orçado pelo órgão</div><div class="v">${R$(O)}</div></div>
+  <div class="tile"><div class="l">Nosso custo (com reserva de riscos)</div><div class="v">${R$(C)}</div><div class="s">Reserva: ${R$(obRes())}</div></div>
+  <div class="tile"><div class="l">Preço mínimo (margem ${pct(mar,0)})</div><div class="v">${R$(pmin)}</div></div>
+  <div class="tile"><div class="l">Desconto possível</div><div class="v">${dmg<0?'Inviável':pct(dmax,1)}</div><div class="s">Limite legal: ${pct(lim,0)}</div></div></div>
+  <p class="hint" style="margin-top:10px">Atestados: <b>${n} de 5</b> cobertos. ${cls==='bad'?'Com o custo atual, nem sem desconto a margem fecha: informe os custos reais na aba Orçamento de obra.':''}</p>
+  <p><button class="pri" id="home_obra_go">Abrir orçamento de obra</button></p>`;
+  const g=$('home_obra_go');if(g)g.onclick=()=>{const b=document.querySelector('[data-tab="obra"]');b&&b.click();};
+}
+{const _oc=obCalc;obCalc=function(){_oc();dashObra();};}
+
 obAll();
 renderKb();
 
