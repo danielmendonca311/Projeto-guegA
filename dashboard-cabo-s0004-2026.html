@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Licitação S0004/2026, Centro TEA (Cabo de Santo Agostinho)</title>
+<meta name="claude:search" content="Painel de decisão de uma única licitação de obra: Centro Especializado em TEA, Concorrência S0004/2026. Mostra veredito ir ou não ir, simulador de custo, desconto e margem, curva ABC do orçamento, prazo contra custo, riscos, atestados exigidos e cronograma até a sessão. Visual sóbrio de relatório executivo, com campos editáveis para o que ainda falta confirmar.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17202b;--mut:#5d6877;--line:#dde1e7;--acc:#1f4e8c;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e;--okbg:#e6f3ec;--warnbg:#fbf0d9;--badbg:#fbe5e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header.top{background:#14263d;color:#fff;padding:22px 0}
+header.top .wrap{padding-top:0;padding-bottom:0;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.2px}
+.sub{color:#c5d2e3;font-size:14px;margin-top:4px}
+.count{text-align:right}.count b{font-size:34px;line-height:1;display:block}.count span{font-size:12px;color:#c5d2e3}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+nav a{padding:11px 12px;color:var(--mut);text-decoration:none;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--acc)}
+section{margin-top:26px}
+h2{font-size:18px;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 12px;max-width:80ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tile .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:23px;font-weight:650;margin-top:2px}
+.tile .s{font-size:12.5px;color:var(--mut);margin-top:2px}
+.verdict{border-radius:6px;padding:16px 18px;display:flex;gap:16px;align-items:center;border:1px solid}
+.verdict .big{font-size:26px;font-weight:700;min-width:150px}
+.v-ok{background:var(--okbg);border-color:#a9d4bc;color:#134d31}
+.v-warn{background:var(--warnbg);border-color:#e6c885;color:#6e4600}
+.v-bad{background:var(--badbg);border-color:#eba9a4;color:#7a1914}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mut{background:#eceff3;color:var(--mut)}
+input[type=number],select{font:inherit;padding:5px 7px;border:1px solid #c5ccd6;border-radius:4px;background:#fff;width:100%;max-width:130px}
+select{max-width:170px}
+input[type=range]{width:100%}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.hint{font-size:13px;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.tag{font-size:11.5px;background:#eceff3;color:var(--mut);padding:1px 7px;border-radius:3px;margin-left:6px;font-weight:600;vertical-align:middle}
+.alert{border-left:4px solid var(--bad);background:var(--badbg);padding:10px 12px;border-radius:4px;margin:8px 0}
+.info{border-left:4px solid var(--acc);background:#eaf1fa;padding:10px 12px;border-radius:4px;margin:8px 0}
+ul.clean{margin:6px 0 0 18px;padding:0}ul.clean li{margin:4px 0}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+svg text{font-family:inherit}
+footer{margin-top:30px;color:var(--mut);font-size:12.5px}
+@media print{nav{display:none}body{background:#fff}.card{break-inside:avoid}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.sub,.count span{color:#333}}
+@media(max-width:520px){.g2{grid-template-columns:1fr}.verdict{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Concorrência Eletrônica S0004/2026 — Centro Especializado em TEA</h1>
+  <div class="sub">Fundo Municipal de Saúde · Cabo de Santo Agostinho/PE · Sessão em 18/12/2026, 10:00, na BNC · Menor preço global</div></div>
+  <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+</div></nav>
+<div class="wrap">
+
+<section id="decisao">
+  <h2>Decisão: ir ou não ir</h2>
+  <p class="lead">O veredito muda sozinho conforme o simulador de preço e as respostas abaixo. Acervo técnico e custo real são eliminatórios.</p>
+  <div id="verd" class="verdict v-warn"></div>
+  <div class="card" style="margin-top:12px">
+    <table>
+      <thead><tr><th>Critério</th><th>Condição para ir</th><th>Situação</th></tr></thead>
+      <tbody id="crit"></tbody>
+    </table>
+    <p class="note">Se o critério 1 ou o 2 falhar, não participar. Os critérios 3 a 5 ajustam o preço e a proposta.</p>
+  </div>
+</section>
+
+<section id="preco">
+  <h2>Preço, desconto e margem</h2>
+  <p class="lead">Informe o custo da empresa e o desconto que pretende dar. O custo máximo é o preço ofertado menos impostos, administração e margem.</p>
+  <div class="card">
+    <div class="form">
+      <label class="f">Nosso custo direto, % da referência SINAPI sem BDI<input type="number" id="in_f" step="0.5" value="100"></label>
+      <label class="f">Impostos (%) <span class="tag">hipótese</span><input type="number" id="in_imp" step="0.5" value="9"></label>
+      <label class="f">Administração central (%) <span class="tag">hipótese</span><input type="number" id="in_adm" step="0.5" value="5"></label>
+      <label class="f">Margem mínima (%) <span class="tag">hipótese</span><input type="number" id="in_mar" step="0.5" value="7"></label>
+      <label class="f">Desconto pretendido: <b id="lb_d">10%</b><input type="range" id="in_d" min="0" max="25" step="0.5" value="10"></label>
+    </div>
+    <div class="chk" style="margin-bottom:6px">
+      <label><input type="checkbox" id="in_rk" checked> Incluir reserva de riscos no custo (aba Riscos)</label>
+      <label><input type="checkbox" id="in_real"> O custo informado é real (cotações de fornecedores), não referência SINAPI</label>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:12px" id="tiles"></div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><b>Custo máximo por desconto</b><div class="hint">A linha cai com o desconto. Onde ela cruza o nosso custo está o limite.</div><div id="ch_cmax"></div></div>
+    <div class="card"><b>Cenários de desconto</b><div class="hint">Verde: dentro da margem. Vermelho: abaixo.</div>
+      <table><thead><tr><th>Desc.</th><th class="n">Preço (R$)</th><th class="n">Custo máx. (R$)</th><th class="n">Folga (R$)</th></tr></thead><tbody id="sc"></tbody></table>
+      <p class="note">Limite de desconto: 25% (propostas abaixo de 75% do orçado são presumidas inexequíveis em obras; confirmar na Lei 14.133/2021 e no edital).</p>
+    </div>
+  </div>
+</section>
+
+<section id="orcamento">
+  <h2>Orçamento do órgão e curva ABC</h2>
+  <p class="lead">R$ 15.856.952,93 com BDI de 24,67% (R$ 12.720.051,70 sem BDI), 295 itens, 25 etapas. Estrutura, esquadrias e urbanismo somam 47%.</p>
+  <div class="grid g2">
+    <div class="card"><b>Oito maiores etapas</b><div id="ch_abc"></div></div>
+    <div class="card"><b>Fontes de preço da planilha</b><div id="ch_src"></div>
+      <ul class="clean hint">
+        <li>SINAPI 06/2026 de Pernambuco e ORSE 04/2026 de Sergipe. Encargos não desonerados.</li>
+        <li>Três itens somam 27,3%: tela de aço soldada Q-335 (R$ 1,51 mi), concreto fck 25 MPa de 2.010 m³ (R$ 1,47 mi) e porta de alumínio de 2.484,57 m² (R$ 1,35 mi).</li>
+        <li>A administração local (R$ 788 mil, 12 meses) já está na planilha.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="prazo">
+  <h2>Prazo × custo</h2>
+  <p class="lead">Encurtar o prazo custa mais; esticar economiza pouco. Percentuais são simulação com hipóteses, aplicada ao custo atual do simulador.</p>
+  <div class="card"><div id="ch_prazo"></div>
+    <p class="note">Prazo de contrato: 12 meses, sem reajuste nesse período. Métodos construtivos: convencional é a referência do projeto; pré-moldado (economia de 15% a 20%, citação não confirmada) e light steel frame (estudos de caso, custo cerca de 18% maior e prazo cerca de 11% menor, com grande variação) exigem projeto compatível.</p>
+  </div>
+</section>
+
+<section id="riscos">
+  <h2>Riscos e reserva</h2>
+  <p class="lead">Reserva esperada = custo direto × probabilidade × impacto. Edite os valores; a reserva entra no custo do simulador.</p>
+  <div class="card">
+    <table><thead><tr><th>Risco</th><th>Prob. (%)</th><th>Impacto (% do custo)</th><th class="n">Reserva (R$)</th></tr></thead><tbody id="rk"></tbody>
+    <tfoot><tr><td><b>Reserva total</b></td><td></td><td id="rk_pct" class="n"></td><td id="rk_tot" class="n"><b></b></td></tr></tfoot></table>
+    <p class="note">Probabilidades e impactos são hipóteses sem base estatística nem dado da empresa. O memorial prevê escavação de rocha com explosivos se ela aparecer (item 5.3.6), e não há sondagem nos arquivos.</p>
+  </div>
+</section>
+
+<section id="habilitacao">
+  <h2>Habilitação e atestados</h2>
+  <p class="lead">O TR (item 15.4.4) exige 50% de cada parcela abaixo. O TR também pede CAT do responsável técnico, com ART ou RRT, para as mesmas parcelas.</p>
+  <div class="card">
+    <table><thead><tr><th>Parcela</th><th>Un.</th><th class="n">Qtd. na obra</th><th class="n">Mínimo (50%)</th><th>Empresa tem</th><th>CAT do engenheiro</th><th>Situação</th></tr></thead><tbody id="at"></tbody></table>
+    <p id="at_msg" class="note"></p>
+    <div class="info">Pergunta ao órgão até 15/12: edificação de saúde ou educação de porte equivalente vale como “equipamento hospitalar”? O TR (15.4.3) aceita complexidade equivalente ou superior.</div>
+    <ul class="clean hint">
+      <li>Atestados só valem após a conclusão do contrato ou um ano de execução (15.4.9).</li>
+      <li>Garantia de proposta 1% (<span id="g1"></span>) e de contrato 5% (<span id="g5"></span>).</li>
+      <li>Índices contábeis maiores ou iguais a 1; abaixo, patrimônio líquido de 10% do valor ofertado.</li>
+      <li>Consórcio permitido.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cronograma">
+  <h2>Cronograma até a sessão</h2>
+  <p class="lead">Calendário proposto por mim, não prazos do edital, exceto a impugnação e a sessão.</p>
+  <div class="card chk" id="cr"></div>
+</section>
+
+<section id="edital">
+  <h2>Edital e alertas</h2>
+  <div class="grid g2">
+    <div class="card"><b>Regras confirmadas (minuta do edital e TR)</b>
+      <ul class="clean">
+        <li>Menor preço, adjudicação global, disputa aberta, lance mínimo de R$ 0,01.</li>
+        <li>Empreitada por preço unitário.</li>
+        <li>Sem reajuste nos 12 primeiros meses; depois, reajuste anual por índice de custo nacional.</li>
+        <li>Impugnação até 3 dias úteis antes da sessão (edital 17.1).</li>
+        <li>Visita técnica não obrigatória, mas a empresa declara conhecer as condições locais.</li>
+        <li>Sem inversão de fases.</li>
+      </ul></div>
+    <div class="card"><b>O que verificar</b>
+      <div class="alert"><b>Quantitativo suspeito.</b> 2.484,57 m² de porta de alumínio parece grande para 4.240 m² construídos. Conferir no projeto; se houver erro, pedir esclarecimento ou impugnar até 15/12.</div>
+      <div class="alert"><b>Sem sondagem.</b> O memorial prevê rocha com explosivos se aparecer, e nenhum arquivo traz sondagem ou topografia.</div>
+      <div class="alert"><b>Preço de outro estado.</b> 30,5% do valor da planilha usa ORSE de Sergipe. Cotar localmente.</div>
+      <p class="hint">Projeto: “Casa do Autista”, um pavimento de 4.240,22 m² em terreno de 22.124,91 m², BR-101 Sul, km 34.</p>
+    </div>
+  </div>
+</section>
+
+<section id="premissas">
+  <h2>Premissas, limites e fontes</h2>
+  <div class="card">
+    <ul class="clean">
+      <li><b>Hipóteses minhas:</b> impostos 9%, administração 5%, margem 7%, probabilidades e impactos dos riscos, curva de prazo e datas do cronograma.</li>
+      <li><b>O custo de partida</b> (100% da referência) é a referência SINAPI do órgão, não custo real da empresa. Troque por cotações e marque “custo real”.</li>
+      <li><b>Não conferido:</b> acervo real da empresa, cotações, caixa e seguro-garantia, histórico de obras, sondagem.</li>
+      <li><b>Fontes:</b> minuta do edital, TR, memorial e projeto executivo (junho/2026), planilha orçamentária do órgão (PNCP). Lei 14.133/2021 citada de memória: confirmar.</li>
+    </ul>
+  </div>
+  <footer>Triagem para decisão da diretoria, não substitui conferência técnica e jurídica. Campos editáveis ficam salvos neste navegador.</footer>
+</section>
+</div>
+
+<script>
+(function(){
+const O=15856952.93,S=12720051.70;
+const ETAPAS=[["Estrutura",3966005.30],["Esquadrias",1901191.36],["Urbanismo",1620953.86],["Coberta e impermeabilização",1268879.77],["Revestimento de piso",934702.51],["Forro",867154.07],["Administração de obra",788035.56],["Climatização",635475.98]];
+const SRC=[["SINAPI (PE)",67.6],["ORSE (SE)",30.5],["SICRO",1.1],["Composição própria",0.9]];
+const PRAZO=[["8 meses",9.163],["9 meses",5.9],["10 meses",3.286],["11 meses",1.319],["12 meses",0],["14 meses",-0.435],["15 meses",-0.653],["18 meses",-1.306]];
+const RK0=[["Chuva forte e encosta",40,5],["Rocha ou solo diferente do previsto",20,8],["Alta de preço de materiais (sem reajuste em 12 meses)",35,3],["Acesso e logística (bairro, encosta)",30,3],["Atraso de pagamento do órgão",30,2],["Material e mão de obra especializados em TEA",30,2],["Caixa curto e garantias",20,1]];
+const AT0=[["Equipamento hospitalar","m²",3954.13,1977],["Concreto estrutural","m³",2010,1005],["Impermeabilização de superfície","m²",4899.70,2449],["Pintura epóxi/látex","m²",16059.59,8029],["Forro de fibra mineral","m²",5978.38,2989]];
+const CR0=[["Até 09/12","Conferir os cinco atestados e as CATs; definir parceiro ou consórcio se faltar"],["Até 11/12","Visita ao terreno (não obrigatória, recomendada) e sondagem"],["Até 11/12","Cotações de estrutura, esquadrias e urbanismo (47% do valor), dois fornecedores cada"],["14/12","Decisão da diretoria: ir ou não ir"],["15/12","Prazo de esclarecimentos e impugnação (3 dias úteis antes da sessão); conferir no edital"],["Até 16/12","Fixar preço mínimo e desconto máximo; cadastrar na BNC; garantia de proposta e documentos"],["18/12, 10:00","Sessão na BNC. Não ofertar abaixo do preço mínimo definido antes"]];
+const CRIT=[["1. Acervo técnico","As cinco parcelas com 50% comprovado (empresa e CAT), ou parceiro/consórcio definido"],["2. Custo total com reserva","Menor ou igual ao custo máximo do desconto pretendido"],["3. Caixa e garantia","Capital de giro e seguro-garantia aprovados"],["4. Terreno","Visita e sondagem feitas"],["5. Margem","Pelo menos a mínima, aprovada pela diretoria"]];
+const $=id=>document.getElementById(id);
+const R=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const M=v=>'R$ '+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' mi';
+const P=(v,d=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const N=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st={f:100,imp:9,adm:5,mar:7,d:10,rk:true,real:false,rkv:RK0.map(r=>[r[1],r[2]]),at:AT0.map(()=>[0,0]),cr:CR0.map(()=>false),crit:[0,0,0,0,0]};
+try{const s=JSON.parse(localStorage.getItem('cabo_s0004')||'null');if(s)st=Object.assign(st,s);}catch(e){}
+function save(){try{localStorage.setItem('cabo_s0004',JSON.stringify(st));}catch(e){}}
+
+// contagem regressiva
+(function(){const d=Math.ceil((new Date('2026-12-18T10:00:00-03:00')-Date.now())/864e5);$('dias').textContent=d>1?d:d===1?'1':d===0?'Hoje':'—';$('diasl').textContent=d>1?'dias até a sessão':d===1?'dia até a sessão':d===0?'dia da sessão':'sessão já ocorreu';})();
+
+function calc(){
+  const f=st.f/100,imp=st.imp/100,adm=st.adm/100,mar=st.mar/100,d=st.d/100;
+  const dir=S*f;
+  const sumRk=st.rkv.reduce((s,r)=>s+(r[0]/100)*(r[1]/100),0);
+  const res=st.rk?dir*sumRk:0;
+  const C=dir+res,k=1-imp-adm-mar,Pf=O*(1-d),Cmax=Pf*k;
+  const pmin=C/k,dmg=1-pmin/O,dmax=Math.max(0,Math.min(dmg,0.25));
+  const lucro=Pf*(1-imp-adm)-C,mef=Pf>0?lucro/Pf:0;
+  return {f,imp,adm,mar,d,dir,res,sumRk,C,k,Pf,Cmax,pmin,dmg,dmax,lucro,mef,folga:Cmax-C};
+}
+function crit1(){ // manual
+  return st.crit[0];
+}
+function status(i,c){
+  if(i===1){ // automático
+    const ok=c.folga>=0;
+    if(!st.real) return ok?[1,'Dentro do limite, mas o custo ainda é referência SINAPI']:[0,'Acima do limite: custo ainda é referência SINAPI, falta cotação'];
+    return ok?[1,'Dentro do limite com custo real']:[2,'Custo real acima do limite'];
+  }
+  return [st.crit[i],''];
+}
+const NAMES=['Pendente','OK','Falhou'];
+function renderCrit(c){
+  $('crit').innerHTML=CRIT.map((r,i)=>{
+    let cell;
+    if(i===1){const s=status(1,c);const cls=s[0]===1&&st.real?'p-ok':s[0]===2?'p-bad':'p-warn';
+      cell=`<span class="pill ${cls}">${s[0]===1&&st.real?'OK':s[0]===2?'Falhou':'Pendente'}</span> <span class="hint">${esc(s[1])}. Folga: ${R(c.folga)} em ${P(st.d)} de desconto.</span>`;}
+    else cell=`<select data-c="${i}">${NAMES.map((n,j)=>`<option value="${j}"${st.crit[i]===j?' selected':''}>${n}</option>`).join('')}</select>`;
+    return `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${cell}</td></tr>`;}).join('');
+  $('crit').querySelectorAll('select').forEach(s=>s.onchange=e=>{st.crit[+e.target.dataset.c]=+e.target.value;save();all();});
+  // veredito
+  const s2=status(1,c)[0],real=st.real;
+  const c1=st.crit[0];
+  let cls,t,sub;
+  if(c1===2||(s2===2)){cls='v-bad';t='NÃO IR';sub=c1===2?'O acervo técnico não atende e não há parceiro ou consórcio.':'Com custo real, o custo passa do limite do desconto pretendido.';}
+  else if(c1===1&&s2===1&&real&&st.crit[2]!==2&&st.crit[3]!==2&&st.crit[4]!==2){
+    const pend=[2,3,4].filter(i=>st.crit[i]===0).length;
+    cls=pend?'v-warn':'v-ok';t=pend?'IR, COM PENDÊNCIAS':'IR';sub=pend?`Acervo e custo real confirmados. Faltam ${pend} critério(s) de ajuste.`:'Acervo e custo real confirmados, e os ajustes estão fechados. Preço mínimo: '+R(c.pmin)+'.';}
+  else{cls='v-warn';t='ESPERAR';sub='Acervo e custo real ainda não foram confirmados. Hoje o custo é a referência SINAPI do órgão mais a reserva de riscos.';}
+  $('verd').className='verdict '+cls;
+  $('verd').innerHTML=`<div class="big">${t}</div><div>${esc(sub)}</div>`;
+}
+function tile(l,v,s,cls){return `<div class="card tile"><div class="l">${l}</div><div class="v"${cls?` style="color:var(--${cls})"`:''}>${v}</div><div class="s">${s}</div></div>`;}
+function renderTiles(c){
+  const ok=c.folga>=0;
+  $('tiles').innerHTML=
+   tile('Preço orçado pelo órgão',M(O),'Com BDI de 24,67%')+
+   tile('Nosso custo (com reserva)',M(c.C),`Direto ${M(c.dir)} + reserva ${M(c.res)}`)+
+   tile('Preço mínimo (margem '+P(st.mar,0)+')',M(c.pmin),c.dmg>=0?P(c.dmg*100)+' abaixo do orçado':P(-c.dmg*100)+' acima do orçado')+
+   tile('Desconto possível',c.dmg<0?'Inviável':P(c.dmax*100),c.dmg<0?'Nem sem desconto fecha a margem':'Limite legal de 25%',c.dmg<0?'bad':c.dmax<0.03?'warn':'ok')+
+   tile('No desconto pretendido ('+P(st.d)+')',R(c.folga),ok?'Folga sobre o custo máximo':'Falta para atingir a margem',ok?'ok':'bad')+
+   tile('Lucro nesse desconto',R(c.lucro),'Margem efetiva '+P(c.mef*100),c.mef>=c.mar?'ok':c.lucro<0?'bad':'warn')+
+   tile('Garantia de proposta (1%)',R(O*0.01),'Garantia de contrato (5%): '+R(O*0.05));
+  $('g1').textContent=R(O*0.01);$('g5').textContent=R(O*0.05);
+}
+function renderScen(c){
+  const ds=[0,5,10,15,20,25];
+  $('sc').innerHTML=ds.map(d=>{const Pf=O*(1-d/100),Cm=Pf*c.k,fo=Cm-c.C;
+    return `<tr><td>${d}%</td><td class="n">${R(Pf)}</td><td class="n">${R(Cm)}</td><td class="n"><span class="pill ${fo>=0?'p-ok':'p-bad'}">${R(fo)}</span></td></tr>`;}).join('');
+}
+function chartCmax(c){
+  const W=560,H=280,l=62,r=16,t=18,b=34,w=W-l-r,h=H-t-b;
+  const lo=Math.min(O*0.75*c.k,c.C)*0.92,hi=Math.max(O*c.k,c.C)*1.04;
+  const x=d=>l+d/25*w,y=v=>t+(1-(v-lo)/(hi-lo))*h;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Custo máximo por desconto contra o nosso custo">`;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9ee"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6877">${(v/1e6).toFixed(1).replace('.',',')}</text>`;}
+  for(let d=0;d<=25;d+=5)s+=`<text x="${x(d)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#5d6877">${d}%</text>`;
+  s+=`<text x="${l}" y="10" font-size="11" fill="#5d6877">R$ mi</text><text x="${W-r}" y="${H-1}" text-anchor="end" font-size="11" fill="#5d6877">Desconto sobre o orçado</text>`;
+  s+=`<line x1="${x(0)}" y1="${y(O*c.k)}" x2="${x(25)}" y2="${y(O*0.75*c.k)}" stroke="#1f4e8c" stroke-width="2.5"/>`;
+  s+=`<text x="${x(0)+6}" y="${y(O*c.k)-8}" font-size="11.5" fill="#1f4e8c">Custo máximo: ${M(O*c.k)}</text>`;
+  s+=`<line x1="${l}" x2="${W-r}" y1="${y(c.C)}" y2="${y(c.C)}" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${W-r}" y="${y(c.C)-6}" text-anchor="end" font-size="11.5" fill="#b3261e">Nosso custo: ${M(c.C)}</text>`;
+  const dx=x(st.d),dy=y(O*(1-st.d/100)*c.k);
+  s+=`<circle cx="${dx}" cy="${dy}" r="5" fill="#1f4e8c"/><text x="${dx}" y="${dy+18}" text-anchor="middle" font-size="11" fill="#17202b">${P(st.d)}</text>`;
+  if(c.dmg>0&&c.dmg<=0.25){s+=`<circle cx="${x(c.dmg*100)}" cy="${y(c.C)}" r="5" fill="#1f7a4d"/><text x="${x(c.dmg*100)}" y="${y(c.C)+18}" text-anchor="middle" font-size="11" fill="#1f7a4d">limite ${P(c.dmg*100)}</text>`;}
+  $('ch_cmax').innerHTML=s+'</svg>';
+}
+function chartAbc(){
+  const demais=O-ETAPAS.reduce((s,e)=>s+e[1],0);const rows=ETAPAS.concat([["Demais 17 etapas",demais]]);
+  const W=560,bh=26,H=rows.length*bh+8,l=185,peak=Math.max(...rows.map(r=>r[1])),w=W-l-120;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Oito maiores etapas do orçamento">`;
+  rows.forEach((r,i)=>{const y=i*bh+4,bw=r[1]/peak*w;
+    s+=`<text x="${l-8}" y="${y+16}" text-anchor="end" font-size="12" fill="#17202b">${esc(r[0])}</text><rect x="${l}" y="${y+3}" width="${bw}" height="18" fill="${i===0?'#1f4e8c':i===8?'#d6dae0':'#9aa5b4'}"/><text x="${l+bw+6}" y="${y+16}" font-size="11.5" fill="#5d6877">${M(r[1])} · ${P(r[1]/O*100)}</text>`;});
+  $('ch_abc').innerHTML=s+'</svg>';
+}
+function chartSrc(){
+  const W=560,bh=26,H=SRC.length*bh+8,l=140,w=W-l-70;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fontes de preço da planilha">`;
+  SRC.forEach((r,i)=>{const y=i*bh+4,bw=r[1]/100*w;
+    s+=`<text x="${l-8}" y="${y+16}" text-anchor="end" font-size="12" fill="#17202b">${r[0]}</text><rect x="${l}" y="${y+3}" width="${bw}" height="18" fill="${i===1?'#a86b00':'#9aa5b4'}"/><text x="${l+bw+6}" y="${y+16}" font-size="11.5" fill="#5d6877">${P(r[1])}</text>`;});
+  $('ch_src').innerHTML=s+'</svg>';
+}
+function chartPrazo(c){
+  const W=720,H=300,l=20,zero=150,k=95/9.2,bw=720/PRAZO.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Variação do custo por prazo de execução">`;
+  s+=`<line x1="${l}" x2="${W-l}" y1="${zero}" y2="${zero}" stroke="#9aa5b4"/>`;
+  PRAZO.forEach((p,i)=>{const h=Math.abs(p[1])*k,x=l+i*bw+bw*0.2,up=p[1]>0,col=p[1]===0?'#9aa5b4':up?'#b3261e':'#1f7a4d';
+    const v=p[1]/100*c.C;
+    s+=`<rect x="${x}" y="${up?zero-h:zero}" width="${bw*0.6}" height="${Math.max(h,1.5)}" fill="${col}" fill-opacity="0.7"/>`;
+    s+=`<text x="${x+bw*0.3}" y="${up?zero-h-20:zero+h+30}" text-anchor="middle" font-size="12" fill="#17202b">${p[1]===0?'base':(p[1]>0?'+':'−')+P(Math.abs(p[1]))}</text>`;
+    if(p[1]!==0)s+=`<text x="${x+bw*0.3}" y="${up?zero-h-6:zero+h+16}" text-anchor="middle" font-size="11" fill="#5d6877">${v>0?'+':'−'}R$ ${Math.round(Math.abs(v)/1000).toLocaleString('pt-BR')} mil</text>`;
+    s+=`<text x="${x+bw*0.3}" y="${H-8}" text-anchor="middle" font-size="12" fill="#5d6877">${p[0]}</text>`;});
+  $('ch_prazo').innerHTML=s+`</svg><div class="hint">Vermelho: custo maior. Verde: custo menor. Base: ${M(c.C)} em 12 meses.</div>`;
+}
+function renderRk(c){
+  $('rk').innerHTML=RK0.map((r,i)=>`<tr><td>${esc(r[0])}</td><td><input type="number" data-r="${i}" data-k="0" value="${st.rkv[i][0]}" min="0" max="100"></td><td><input type="number" data-r="${i}" data-k="1" step="0.5" value="${st.rkv[i][1]}" min="0"></td><td class="n">${R(c.dir*(st.rkv[i][0]/100)*(st.rkv[i][1]/100))}</td></tr>`).join('');
+  $('rk_pct').innerHTML='<b>'+P(c.sumRk*100,2)+'</b>';$('rk_tot').innerHTML='<b>'+R(c.dir*c.sumRk)+'</b>';
+  $('rk').querySelectorAll('input').forEach(i=>i.onchange=e=>{st.rkv[+e.target.dataset.r][+e.target.dataset.k]=parseFloat(e.target.value)||0;save();all();});
+}
+function renderAt(){
+  $('at').innerHTML=AT0.map((a,i)=>{const e=st.at[i][0],ct=st.at[i][1],okE=e>=a[3],okC=ct>=a[3];
+    const stt=okE&&okC?['Atende','p-ok']:(e||ct)?['Falta '+N(Math.max(a[3]-Math.min(e,ct),0))+' '+a[1],'p-warn']:['Sem dado','p-mut'];
+    return `<tr><td>${a[0]}</td><td>${a[1]}</td><td class="n">${N(a[2])}</td><td class="n"><b>${N(a[3])}</b></td><td><input type="number" step="any" data-a="${i}" data-k="0" value="${e||''}"></td><td><input type="number" step="any" data-a="${i}" data-k="1" value="${ct||''}"></td><td><span class="pill ${stt[1]}">${stt[0]}</span></td></tr>`;}).join('');
+  const n=AT0.filter((a,i)=>st.at[i][0]>=a[3]&&st.at[i][1]>=a[3]).length;
+  $('at_msg').innerHTML=`<b>${n} de 5</b> parcelas cobertas com os dados informados. Sem as cinco, a saída é consórcio ou parceiro com acervo.`;
+  $('at').querySelectorAll('input').forEach(i=>i.onchange=e=>{st.at[+e.target.dataset.a][+e.target.dataset.k]=parseFloat(e.target.value)||0;save();renderAt();});
+}
+function renderCr(){
+  $('cr').innerHTML=CR0.map((r,i)=>`<label><input type="checkbox" data-c="${i}"${st.cr[i]?' checked':''}><span><b>${r[0]}:</b> ${esc(r[1])}</span></label>`).join('');
+  $('cr').querySelectorAll('input').forEach(i=>i.onchange=e=>{st.cr[+e.target.dataset.c]=e.target.checked;save();});
+}
+function all(){const c=calc();renderCrit(c);renderTiles(c);renderScen(c);chartCmax(c);chartPrazo(c);renderRk(c);}
+// entradas
+const map={in_f:'f',in_imp:'imp',in_adm:'adm',in_mar:'mar'};
+Object.keys(map).forEach(id=>{$(id).value=st[map[id]];$(id).oninput=e=>{st[map[id]]=parseFloat(e.target.value)||0;save();all();};});
+$('in_d').value=st.d;$('lb_d').textContent=P(st.d,1).replace(',0','');
+$('in_d').oninput=e=>{st.d=parseFloat(e.target.value);$('lb_d').textContent=P(st.d,1).replace(',0','');save();all();};
+$('in_rk').checked=st.rk;$('in_rk').onchange=e=>{st.rk=e.target.checked;save();all();};
+$('in_real').checked=st.real;$('in_real').onchange=e=>{st.real=e.target.checked;save();all();};
+chartAbc();chartSrc();renderAt();renderCr();all();
+})();
+</script>
+</body>
+</html>
