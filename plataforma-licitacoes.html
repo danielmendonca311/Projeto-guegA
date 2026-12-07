@@ -613,32 +613,49 @@ details.det{border-radius:6px}
 <div class="wrap">
   <div class="helper">Cole a planilha de materiais do edital (colunas: item, unidade, quantidade, preço orçado pelo órgão, preço de referência, nosso custo, preço do vencedor). Os valores abaixo são exemplos: substitua pelos reais na segunda-feira.</div>
   <div class="card" id="ob_alvo">
-    <h2>Licitação-alvo</h2>
+    <h2>Licitação-alvo: Concorrência Eletrônica S0004/2026</h2>
     <div class="tiles4" style="margin:0 0 6px">
-      <div class="tile"><div class="l">Objeto</div><div class="v" style="font-size:15px">Construção de Centro Especializado em TEA</div><div class="s">Licitação eletrônica</div></div>
-      <div class="tile"><div class="l">Edital</div><div class="v">CR/4/2026</div><div class="s">Bolsa Nacional de Compras (BNC)</div></div>
-      <div class="tile"><div class="l">Abertura</div><div class="v">18/12/2026 09:59</div><div class="s" id="ob_dias"></div></div>
-      <div class="tile"><div class="l">Valor estimado</div><div class="v">R$ 15.856.952,93</div><div class="s">Cabo de Santo Agostinho/PE</div></div>
+      <div class="tile"><div class="l">Objeto</div><div class="v" style="font-size:15px">Construção de Centro Especializado em TEA</div><div class="s">Fundo Municipal de Saúde · Cabo de Santo Agostinho/PE</div></div>
+      <div class="tile"><div class="l">Sessão (portal BNC)</div><div class="v">18/12/2026 10:00</div><div class="s" id="ob_dias"></div></div>
+      <div class="tile"><div class="l">Valor estimado</div><div class="v">R$ 15.856.952,93</div><div class="s">Orçamento com BDI de 24,67%</div></div>
+      <div class="tile"><div class="l">Julgamento</div><div class="v" style="font-size:15px">Menor preço global</div><div class="s">Empreitada por preço unitário · lance mínimo R$ 0,01</div></div>
     </div>
     <label style="max-width:320px">Valor estimado do edital (R$)<input id="ob_est" type="number" step="0.01" value="15856952.93"></label>
-    <p class="hint">Dados do aviso. Edital, projeto e planilha de materiais ainda não foram carregados: os itens abaixo são exemplos.</p>
+    <p class="hint">Fonte: PNCP (controle 11168783000133-1-000009/2026) e pasta de documentos do edital. O código «CR/4/2026» é da BNC. Planilha carregada: 25 etapas do orçamento (SINAPI 06/2026 PE e ORSE 04/2026 SE, não desonerado). O custo próprio de cada etapa começa igual ao custo de referência sem BDI: substitua pelas suas cotações.</p>
+  </div>
+  <div class="card" id="ob_req">
+    <h2>Exigências do edital</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div class="tile"><div class="l">Prazo de execução</div><div class="v">12 meses</div><div class="s">Vigência do contrato: 24 meses. Início em até 5 dias da ordem de serviço.</div></div>
+      <div class="tile"><div class="l">Garantia de proposta</div><div class="v">1%</div><div class="s">cerca de R$ 158.570</div></div>
+      <div class="tile"><div class="l">Garantia do contrato</div><div class="v">5%</div><div class="s">cerca de R$ 792.848</div></div>
+      <div class="tile"><div class="l">Reajuste</div><div class="v" style="font-size:15px">Só a partir do 13º mês</div><div class="s">Sem reajuste nos 12 meses de obra.</div></div>
+      <div class="tile"><div class="l">Pagamento</div><div class="v" style="font-size:15px">10 dias úteis + até 30 dias</div><div class="s">10 dias úteis de liquidação e até 30 dias para pagar.</div></div>
+      <div class="tile"><div class="l">Subcontratação</div><div class="v">até 25%</div><div class="s">Consórcio permitido (acréscimo de 10% na exigência econômica).</div></div>
+      <div class="tile"><div class="l">Habilitação econômica</div><div class="v" style="font-size:15px">LG, LC e SG ≥ 1,00</div><div class="s">Se faltar, patrimônio líquido mínimo de 10% do valor ofertado (cerca de R$ 1,59 mi).</div></div>
+      <div class="tile"><div class="l">Validade da proposta</div><div class="v">90 dias</div><div class="s">Visita técnica não obrigatória.</div></div>
+    </div>
+    <h3>Atestados exigidos (50% das parcelas de maior relevância)</h3>
+    <div class="tbl-scroll"><table><thead><tr><th>Parcela</th><th>Un.</th><th>Total da obra</th><th>Exigido (50%)</th><th>Acervo da empresa</th><th>CAT do profissional</th><th>Situação</th></tr></thead><tbody id="ob_ate"></tbody></table></div>
+    <div id="ob_atemsg" class="hint"></div>
+    <p class="hint">Preencha com o acervo real. Atestados e CAT valem se emitidos depois da conclusão ou com pelo menos 1 ano de execução, conforme o TR (item 15.4). Quem não atinge sozinho pode formar consórcio. Confira no edital.</p>
   </div>
   <div class="card">
     <h2>Licitação e premissas</h2>
     <div class="grid">
       <label>Licitação<input id="ob_nome" value="Centro Especializado TEA — CR/4/2026 — Cabo de Santo Agostinho"></label>
-      <label>Impostos sobre o preço (%)<input id="ob_imp" type="number" step="0.1" value="10"></label>
-      <label>Despesas indiretas e administração (%)<input id="ob_adm" type="number" step="0.1" value="8"></label>
-      <label>Margem mínima aceitável (%)<input id="ob_mar" type="number" step="0.1" value="8"></label>
+      <label>Impostos sobre o preço (%)<input id="ob_imp" type="number" step="0.1" value="9"></label>
+      <label>Despesas indiretas e administração (%)<input id="ob_adm" type="number" step="0.1" value="5"></label>
+      <label>Margem mínima aceitável (%)<input id="ob_mar" type="number" step="0.1" value="7"></label>
       <label>Limite de preço baixo demais (%)<input id="ob_lim" type="number" step="0.1" value="25"></label>
       <label>Tolerância do preço orçado vs referência (%)<input id="ob_tol" type="number" step="1" value="15"></label>
     </div>
-    <p class="hint">Impostos e despesas são exemplos: confirme com a contabilidade. O limite de 25% vem da regra de 75% do valor orçado para obras (Lei 14.133, art. 59, §4º). Confirme no edital.</p>
+    <p class="hint">Impostos, despesas e margem são hipóteses: o BDI do órgão (24,67%) cobre tributos, administração central, seguros, risco, juros e lucro. Confirme com a contabilidade. O limite de 25% vem da regra de 75% do valor orçado para obras (Lei 14.133, art. 59, §4º). Confirme no edital.</p>
   </div>
   <div class="card">
     <h2>Itens da obra</h2>
     <div class="tbl-scroll"><table><thead><tr><th>Item</th><th>Un.</th><th>Qtd.</th><th>Orçado órgão (un.)</th><th>Referência (un.)</th><th>Nosso custo (un.)</th><th>Vencedor (un.)</th><th>Situação</th><th></th></tr></thead><tbody id="ob_rows"></tbody></table></div>
-    <div class="row-actions"><button id="ob_add">+ Adicionar item</button></div>
+    <div class="row-actions"><button id="ob_add">+ Adicionar item</button><label style="flex-direction:row;align-items:center;gap:8px;margin-left:12px">Nosso custo = <input id="ob_fc" type="number" step="0.5" value="100" style="width:80px"> % do custo de referência sem BDI <button id="ob_fcgo" class="pri" type="button">Aplicar a todos os itens</button></label></div>
     <details class="det"><summary>Importar planilha (colar do Excel)</summary><div class="inner"><textarea id="ob_paste" rows="5" placeholder="Cole aqui as linhas copiadas do Excel (separadas por tab ou ponto e vírgula)"></textarea><div class="row-actions"><button class="pri" id="ob_imp_go">Importar linhas</button><button id="ob_clear">Limpar itens</button></div></div></details>
   </div>
   <div class="twocol">
@@ -657,7 +674,7 @@ details.det{border-radius:6px}
     <h2>Prazo da obra × custo</h2>
     <p class="hint" style="margin:0 0 10px">Quanto o custo sobe se a obra for feita em menos tempo, e quanto cai se levar mais. Os percentuais abaixo são hipóteses a validar com a engenharia da obra.</p>
     <div class="grid">
-      <label>Prazo do edital (meses)<input id="ob_T0" type="number" step="0.5" value="24"></label>
+      <label>Prazo de execução do edital (meses)<input id="ob_T0" type="number" step="0.5" value="12"></label>
       <label>Custos de canteiro e administração local (% do custo direto por mês)<input id="ob_ind" type="number" step="0.05" value="0.6"></label>
       <label>Acréscimo de custo por 10% de prazo a menos (%)<input id="ob_a" type="number" step="0.1" value="2"></label>
       <label>Acréscimo extra crescente (%, por 10% ao quadrado)<input id="ob_b" type="number" step="0.1" value="0.5"></label>
@@ -1040,7 +1057,8 @@ const PIPE0=[['Supervisão de obras — rodovia federal','DNIT',12.0,42,8.3,'Con
  ['Apoio técnico — manutenção','DER-SE',25.6,15,-1.5,'Não disputar'],['Verificação independente — via urbana','Prefeitura',3.2,30,9.8,'Condições']]
  .map(r=>({nome:r[0],orgao:r[1],valor:r[2],prob:r[3],margem:r[4],dec:r[5]}));
 let pipe=store.get('pipe',PIPE0);
-if(!pipe.some(r=>/CR\/4\/2026/.test(r.nome)))pipe.unshift({nome:'Centro Especializado TEA (CR/4/2026) — aguardando edital',orgao:'Pref. Cabo de Santo Agostinho',valor:15.86,prob:25,margem:8,dec:'Condições'});
+pipe=pipe.filter(r=>!/CR\/4\/2026/.test(r.nome));
+if(!pipe.some(r=>/S0004/.test(r.nome)))pipe.unshift({nome:'Centro Especializado TEA (S0004/2026) — em análise',orgao:'FMS Cabo de Santo Agostinho',valor:15.86,prob:25,margem:8,dec:'Condições'});
 const DEC=['Disputar','Condições','Não disputar'];
 const COL={'Disputar':'var(--ok)','Condições':'var(--warn)','Não disputar':'var(--bad)'};
 function renderPipe(){
@@ -1449,6 +1467,10 @@ const KBX=[
 {id:30,cat:'plataforma',tit:'Como a plataforma calcula lucro e preço mínimo',tags:'lucro margem preco minimo calculo impostos overhead seguro custo provisao',res:'Lucro = preço − impostos − estrutura − seguro − custo − reserva de risco − juros do capital de giro.',txt:'O preço mínimo é o menor preço que ainda entrega a meta de lucro. Abaixo dele, a margem fica menor que a meta. Impostos e estrutura vêm das premissas editáveis no modo detalhado. Confirme os percentuais com a contabilidade.',src:'Modelo da plataforma'},
 {id:31,cat:'plataforma',tit:'Como a plataforma calcula o dinheiro para sustentar o contrato',tags:'capital giro investimento caixa sustentar dinheiro prazo receber custo mensal',res:'Dinheiro necessário = custo mensal × (dias até receber ÷ 30 + meses de mobilização).',txt:'Quanto maior o prazo de recebimento, mais capital de giro. Se o caixa disponível for menor que o necessário, a plataforma sugere reforço de caixa ou antecipação de recebíveis.',src:'Modelo da plataforma'},
 {id:32,cat:'plataforma',tit:'O que significa a nota geral e o veredito',tags:'nota geral veredito disputar cuidado nao disputar score pesos',res:'A nota geral (0 a 100) soma sete critérios com pesos. Disputar exige nota 70 ou mais e lucro na meta.',txt:'Pesos: chance 20, lucro 25, capacidade 15, investimento 10, prazo 15, riscos 15. Entre 50 e 70, ou com pendências, o veredito é «com cuidado». Impedimentos levam a «não disputar». A decisão final é sempre humana.',src:'Modelo da plataforma'},
+{id:38,cat:'edital',tit:'S0004/2026: regras do edital',tags:'s0004 edital cabo santo agostinho tea centro garantia prazo pagamento reajuste subcontratacao consorcio menor preco global',res:'Menor preço global, empreitada por preço unitário, execução em 12 meses, garantia de 1% na proposta e 5% no contrato, sem reajuste nos 12 primeiros meses.',txt:'Pagamento: liquidação em 10 dias úteis e até 30 dias para pagar. Subcontratação até 25%. Consórcio permitido com acréscimo de 10% na exigência econômica. Proposta válida por 90 dias. Visita técnica não obrigatória.',src:'Edital e TR da S0004/2026 (PNCP)'},
+{id:39,cat:'edital',tit:'S0004/2026: atestados exigidos',tags:'atestado acervo cat equipamento hospitalar concreto estrutural impermeabilizacao pintura epoxi forro fibra mineral habilitacao tecnica',res:'Exige 50% de cinco parcelas: equipamento hospitalar 1.977 m², concreto estrutural 1.005 m³, impermeabilização 2.449 m², pintura epóxi/látex 8.029 m² e forro de fibra mineral 2.989 m².',txt:'A empresa e o responsável técnico precisam comprovar. O atestado de equipamento hospitalar é o mais difícil de atender. Alternativa: consórcio com empresa que tenha acervo.',src:'TR da S0004/2026, item 15.4'},
+{id:40,cat:'edital',tit:'S0004/2026: orçamento do órgão',tags:'orcamento sinapi orse bdi 24,67 curva abc armadura concreto esquadrias custo etapas',res:'Orçamento de R$ 15,86 mi com BDI de 24,67% sobre custo de R$ 12,72 mi. Estrutura (25%), esquadrias (12%) e urbanismo (10%) são as maiores etapas.',txt:'Bases SINAPI 06/2026 (PE) e ORSE 04/2026 (SE), não desonerado. Os três maiores itens da curva ABC são tela de aço soldada, concreto fck 25 e porta de alumínio. Cote primeiro esses itens.',src:'Planilha orçamentária e curva ABC da S0004/2026'},
+{id:41,cat:'edital',tit:'S0004/2026: riscos apontados pelo órgão',tags:'riscos mapa risco tea acessibilidade materiais customizados mao de obra sensorial',res:'O mapa de riscos do órgão aponta risco alto em projeto, materiais especializados, ambientes sensoriais e qualificação da mão de obra.',txt:'Ambientes para público TEA exigem acabamentos e instalações específicos. Reserve custo para materiais customizados e mão de obra qualificada.',src:'Mapa de gerenciamento de riscos da S0004/2026'},
 {id:33,cat:'empresa',tit:'Lição: rocha não prevista em obra',tags:'rocha solo sondagem imprevisto prejuizo licao',res:'Uma obra com rocha não avaliada antes gerou perda relevante. Faça sondagem e visita técnica antes de fechar o preço.',txt:'Inclua reserva de risco para solo e rocha no custo. Se o edital não traz sondagem, peça esclarecimento ou precifique com margem de segurança.',src:'Relato interno (áudios), não verificado'},
 {id:34,cat:'empresa',tit:'Lição: chuva e encostas',tags:'chuva encosta clima cronograma prejuizo licao logistica',res:'Contrato fechado perto do período de chuvas teve atraso e prejuízo.',txt:'Cruze o cronograma com o período chuvoso. Obras em encosta ou bairro de difícil acesso pedem mais tempo, estoque e logística.',src:'Relato interno (áudios), não verificado'},
 {id:35,cat:'empresa',tit:'Lição: perda por preço e proximidade local',tags:'desconto concorrente local articulacao preco perdida licao',res:'Em uma disputa com forte redução de preço, a vaga ficou com concorrente mais próximo do órgão e com preço menor.',txt:'Considere a proximidade e o relacionamento local dos concorrentes. Desconto alto sem custo local baixo não garante vitória.',src:'Relato interno (áudios), não verificado'},
@@ -1456,7 +1478,7 @@ const KBX=[
 {id:37,cat:'plataforma',tit:'Como tratar os números da IA',tags:'ia alucinar triagem conferencia tecnica dado concreto projeto custos locais',res:'Os números da IA são triagem e orientação. Sem projeto, especificações, condições do terreno e custos locais, podem estar errados.',txt:'Confira com a engenharia e com cotações reais antes de decidir. A plataforma sinaliza como exemplo todo dado que ainda não veio do edital.',src:'Modelo da plataforma'}
 ];
 
-const CAT={lei:['','Lei'],mercado:['','Mercado'],empresa:['','Empresa'],plataforma:['','Plataforma'],dados:['','Seus dados']};
+const CAT={lei:['','Lei'],mercado:['','Mercado'],empresa:['','Empresa'],plataforma:['','Plataforma'],dados:['','Seus dados'],edital:['','Edital S0004']};
 const KB_Q=['Qual o limite da garantia de execução?','Quando devo formar consórcio?','Qual o desconto máximo sem risco de inexequível?','Quanto tempo tenho para impugnar o edital?','Como a plataforma calcula a chance de ganhar?','Quais os riscos em contratos de supervisão?','Já temos contratos com o DNIT?','Por que decidimos não disputar licitações antes?','Quais licitações em andamento têm maior chance?'];
 let kbCat='todos';
 const kbAll=()=>KBX.concat(platDocs()).concat(store.get('kbx',[]).map((x,i)=>Object.assign({id:1000+i,tags:'',res:x.txt.slice(0,140),src:'Adicionado pela equipe'},x)));
@@ -1548,12 +1570,13 @@ window.__ctxBox=function(){const o=$('simple_out');if(!o)return;o.insertAdjacent
 
 /* ---------- orçamento de obra ---------- */
 
-let RK=store.get('obra_rk',[
+let RK=store.get('obra_rk2',[
  {n:'Rocha ou solo diferente do previsto',p:20,i:8,o:'Obra anterior com rocha não prevista gerou perda relevante (relato interno).'},
  {n:'Chuva forte e encosta',p:40,i:5,o:'Contrato fechado perto do período chuvoso: chuva atrasou e gerou prejuízo (relato interno).'},
  {n:'Acesso e logística (bairro, encosta)',p:30,i:3,o:'Frentes em área de difícil acesso encarecem o transporte e o estoque.'},
  {n:'Atraso de pagamento do órgão',p:30,i:2,o:'Custo do capital de giro até receber.'},
- {n:'Alta de preço de materiais',p:35,i:3,o:'Material comprado depois de fechar o preço.'},
+ {n:'Alta de preço de materiais',p:35,i:3,o:'Edital: sem reajuste nos 12 primeiros meses de obra.'},
+ {n:'Material e mão de obra especializados em TEA',p:30,i:2,o:'Mapa de riscos do órgão: dificuldade de materiais customizados e baixa qualificação para ambientes sensoriais.'},
  {n:'Caixa curto e garantias',p:20,i:1,o:'Qualquer imprevisto aperta o caixa rápido se a margem for pequena.'}]);
 const CHK=['Visita técnica e sondagem do solo antes de fechar o preço','Cronograma cruzado com o período de chuvas','Concorrentes locais e proximidade com o órgão','Fôlego de caixa e custo das garantias (seguro-garantia)','Margem mínima alinhada com a diretoria e a parte técnica','Números da IA tratados como triagem e conferidos pela engenharia'];
 let chk=store.get('obra_chk',CHK.map(()=>false));
@@ -1568,14 +1591,16 @@ function rkRender(){
   $('ob_chk').innerHTML=CHK.map((t,i)=>`<label class="toggle" style="flex-direction:row;align-items:center;font-size:14px;color:var(--ink);font-weight:400"><input type="checkbox" data-ck="${i}" ${chk[i]?'checked':''} style="width:auto"> ${esc(t)}</label>`).join('');
 }
 function rkSum(){const base=obItems(),tot=RK.reduce((s,r)=>s+base*r.p/100*r.i/100,0);RK.forEach((r,i)=>{const c=$('rkv'+i);if(c)c.textContent=R$(base*r.p/100*r.i/100);});$('ob_rksum').innerHTML=`Reserva esperada: <b>${R$(tot)}</b> (${pct(tot/(base||1),1)} do custo direto). ${ob_rkon_on()?'Incluída no custo.':'Não incluída no custo.'}`;}
-$('ob_rk').addEventListener('input',e=>{const t=e.target,i=t.dataset.rk;if(i===undefined)return;RK[+i][t.dataset.k]=t.dataset.k==='n'?t.value:(parseFloat(t.value)||0);store.set('obra_rk',RK);rkSum();obCalc();});
+$('ob_rk').addEventListener('input',e=>{const t=e.target,i=t.dataset.rk;if(i===undefined)return;RK[+i][t.dataset.k]=t.dataset.k==='n'?t.value:(parseFloat(t.value)||0);store.set('obra_rk2',RK);rkSum();obCalc();});
 $('ob_rkon').addEventListener('change',()=>{rkSum();obCalc();});
 $('ob_chk').addEventListener('change',e=>{const i=e.target.dataset.ck;if(i===undefined)return;chk[+i]=e.target.checked;store.set('obra_chk',chk);});
-const OB0=[{d:'Concreto usinado fck 30 MPa (exemplo)',u:'m³',q:420,o:520,r:505,c:350,v:0},{d:'Aço CA-50 (exemplo)',u:'kg',q:38000,o:9.1,r:8.6,c:6.2,v:0},{d:'Alvenaria de bloco cerâmico (exemplo)',u:'m²',q:2600,o:92,r:88,c:65,v:0},{d:'Revestimento cerâmico (exemplo)',u:'m²',q:1800,o:78,r:70,c:45,v:0}];
-let ob=store.get('obra',OB0);
+const ETAPAS=[["Administração De Obra", 788035.56], ["Mobilização De Desmobilização De Obra", 1513.56], ["Canteiro De Obra", 104553.35], ["Serviços Preliminares", 356543.68], ["Movimentação De Terra", 295187.39], ["Estrutura", 3966005.3], ["Alvenaria E Divisórias", 413079.89], ["Revestimento - Paredes", 551591.68], ["Revestimento - Piso", 934702.51], ["Forro", 867154.07], ["Pintura", 476919.35], ["Coberta E Impermeabilização", 1268879.77], ["Balções - Bancadas", 38872.69], ["Esquadrias", 1901191.36], ["Instalações Hidrossanitaria", 473831.39], ["Instalação Elétrica", 623756.92], ["Instalação Spda", 187398.45], ["Climatização", 635475.98], ["Instalação De Prevenção Contra Incêndio", 105625.42], ["Instalação - Cabeamento Estruturado", 98331.93], ["Paisagismo", 57372.09], ["Urbanismo", 1620953.86], ["Instalação - Exautão", 3973.76], ["Subestação", 74575.54], ["Limpeza De Obra", 11427.43]];
+const BDI=15856952.93/12720051.70;
+const OB0=ETAPAS.map(x=>({d:x[0],u:'vb',q:1,o:x[1],r:x[1],c:+(x[1]/BDI).toFixed(2),v:0}));
+let ob=store.get('obra_s0004',OB0);
 const obv=id=>parseFloat($(id).value)||0;
 const R$=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
-function obSave(){store.set('obra',ob);}
+function obSave(){store.set('obra_s0004',ob);}
 function obRows(){
   const tol=obv('ob_tol')/100;
   $('ob_rows').innerHTML=ob.map((r,i)=>{
@@ -1677,6 +1702,20 @@ $('ob_metadd').addEventListener('click',()=>{met.push({n:'Novo método',dc:0,dt:
 ['ob_T0','ob_ind','ob_a','ob_b','ob_s','ob_dsel','ob_imp','ob_adm'].forEach(id=>$(id).addEventListener('input',()=>{obPrazo();obMet();}));
 const _obCalc=obCalc;obCalc=function(){_obCalc();obPrazo();obMet();};
 obPrazo();obMet();
+
+const ATE0=[{d:'Equipamento hospitalar',u:'m²',t:3954.13,e:0,c:0},{d:'Concreto estrutural',u:'m³',t:2010,e:0,c:0},{d:'Impermeabilização de superfície',u:'m²',t:4899.70,e:0,c:0},{d:'Pintura epóxi/látex',u:'m²',t:16059.59,e:0,c:0},{d:'Forro fibra mineral',u:'m²',t:5978.38,e:0,c:0}];
+let ate=store.get('obra_ate',ATE0);
+const nf=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+function ateRender(){
+  $('ob_ate').innerHTML=ate.map((a,i)=>{const ex=a.t*0.5,okE=a.e>=ex,okC=a.c>=ex;const st=okE&&okC?['Atende','p-ok']:a.e||a.c?['Falta '+nf(Math.max(ex-a.e,0))+' '+a.u+' na empresa','p-warn']:['Sem dado','p-bad'];
+   return `<tr><td>${esc(a.d)}</td><td>${a.u}</td><td>${nf(a.t)}</td><td><b>${nf(ex)}</b></td><td><input type="number" step="any" data-ae="${i}" data-k="e" value="${a.e}" style="width:110px"></td><td><input type="number" step="any" data-ae="${i}" data-k="c" value="${a.c}" style="width:110px"></td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`;}).join('');
+  const n=ate.filter(a=>a.e>=a.t*0.5&&a.c>=a.t*0.5).length;
+  $('ob_atemsg').innerHTML=n===5?'Os 5 atestados exigidos estão cobertos.':`<b>${n} de 5</b> parcelas cobertas com os dados informados. Sem os 5, a empresa precisa de consórcio ou de parceiro com acervo.`;
+}
+$('ob_ate').addEventListener('input',e=>{const i=e.target.dataset.ae;if(i===undefined)return;ate[+i][e.target.dataset.k]=parseFloat(e.target.value)||0;store.set('obra_ate',ate);});
+$('ob_ate').addEventListener('change',ateRender);
+ateRender();
+$('ob_fcgo').addEventListener('click',()=>{const f=obv('ob_fc')/100;ob.forEach(r=>{r.c=+(r.o/BDI*f).toFixed(2);});obSave();obAll();toast('Custo ajustado para '+obv('ob_fc')+'% da referência.');});
 (function(){const d=Math.ceil((new Date('2026-12-18T09:59:00-03:00')-Date.now())/864e5);$('ob_dias').textContent=d>1?'faltam '+d+' dias':d===1?'amanhã':d===0?'hoje':'já passou';})();
 obAll();
 renderKb();
