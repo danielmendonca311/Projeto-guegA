@@ -1731,6 +1731,19 @@ function dashObra(){
   <div class="tile"><div class="l">Preço mínimo (margem ${pct(mar,0)})</div><div class="v">${R$(pmin)}</div></div>
   <div class="tile"><div class="l">Desconto possível</div><div class="v">${dmg<0?'Inviável':pct(dmax,1)}</div><div class="s">Limite legal: ${pct(lim,0)}</div></div></div>
   <p class="hint" style="margin-top:10px">Atestados: <b>${n} de 5</b> cobertos. ${cls==='bad'?'Com o custo atual, nem sem desconto a margem fecha: informe os custos reais na aba Orçamento de obra.':''}</p>
+  <h3 style="margin:14px 0 6px;font-size:14px">Regras e alertas do edital e da planilha</h3>
+  <ul class="hint" style="margin:0 0 10px 18px;line-height:1.6">
+   <li><b>Garantias:</b> proposta 1% (${R$(O*0.01)}) e contrato 5% (${R$(O*0.05)}).</li>
+   <li><b>Atestados:</b> empresa (50% de 5 parcelas) e <b>CAT do engenheiro</b> com ART/RRT para as mesmas parcelas. Só valem após a conclusão do contrato ou 1 ano de execução.</li>
+   <li><b>Contábil:</b> índices ≥ 1; abaixo, patrimônio líquido de 10% do valor ofertado.</li>
+   <li><b>Julgamento:</b> menor preço global, disputa aberta, lance mínimo de R$ 0,01. Consórcio permitido. Visita não obrigatória.</li>
+   <li><b>Sem reajuste</b> nos 12 primeiros meses. Impugnação até 3 dias úteis antes da sessão (15/12).</li>
+   <li><b>Planilha:</b> 295 itens; 30,5% do valor usa ORSE de Sergipe e 67,6% usa SINAPI de PE. Encargos não desonerados. Cotar localmente.</li>
+   <li><b>Três itens somam 27,3%:</b> tela de aço Q-335, concreto fck 25 e porta de alumínio.</li>
+   <li><b style="color:var(--bad)">Verificar:</b> 2.484,57 m² de porta de alumínio parece grande para 4.240 m² construídos. Se for erro, pedir esclarecimento até 15/12.</li>
+   <li><b>Projeto:</b> o memorial prevê rocha com explosivos se aparecer; não há sondagem nos arquivos.</li>
+   <li><b>Ponto estratégico:</b> perguntar ao órgão se edificação de saúde ou educação de porte equivalente vale como "equipamento hospitalar" (TR 15.4.3).</li>
+  </ul>
   <p><button class="pri" id="home_obra_go">Abrir orçamento de obra</button></p>`;
   const g=$('home_obra_go');if(g)g.onclick=()=>{const b=document.querySelector('[data-tab="obra"]');b&&b.click();};
 }
