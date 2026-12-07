@@ -612,10 +612,21 @@ details.det{border-radius:6px}
 <section id="tab-obra" class="tab">
 <div class="wrap">
   <div class="helper">Cole a planilha de materiais do edital (colunas: item, unidade, quantidade, preço orçado pelo órgão, preço de referência, nosso custo, preço do vencedor). Os valores abaixo são exemplos: substitua pelos reais na segunda-feira.</div>
+  <div class="card" id="ob_alvo">
+    <h2>Licitação-alvo</h2>
+    <div class="tiles4" style="margin:0 0 6px">
+      <div class="tile"><div class="l">Objeto</div><div class="v" style="font-size:15px">Construção de Centro Especializado em TEA</div><div class="s">Licitação eletrônica</div></div>
+      <div class="tile"><div class="l">Edital</div><div class="v">CR/4/2026</div><div class="s">Bolsa Nacional de Compras (BNC)</div></div>
+      <div class="tile"><div class="l">Abertura</div><div class="v">18/12/2026 09:59</div><div class="s" id="ob_dias"></div></div>
+      <div class="tile"><div class="l">Valor estimado</div><div class="v">R$ 15.856.952,93</div><div class="s">Cabo de Santo Agostinho/PE</div></div>
+    </div>
+    <label style="max-width:320px">Valor estimado do edital (R$)<input id="ob_est" type="number" step="0.01" value="15856952.93"></label>
+    <p class="hint">Dados do aviso. Edital, projeto e planilha de materiais ainda não foram carregados: os itens abaixo são exemplos.</p>
+  </div>
   <div class="card">
     <h2>Licitação e premissas</h2>
     <div class="grid">
-      <label>Licitação<input id="ob_nome" value="Prefeitura do Cabo de Santo Agostinho — 18/12/2026"></label>
+      <label>Licitação<input id="ob_nome" value="Centro Especializado TEA — CR/4/2026 — Cabo de Santo Agostinho"></label>
       <label>Impostos sobre o preço (%)<input id="ob_imp" type="number" step="0.1" value="10"></label>
       <label>Despesas indiretas e administração (%)<input id="ob_adm" type="number" step="0.1" value="8"></label>
       <label>Margem mínima aceitável (%)<input id="ob_mar" type="number" step="0.1" value="8"></label>
@@ -1029,6 +1040,7 @@ const PIPE0=[['Supervisão de obras — rodovia federal','DNIT',12.0,42,8.3,'Con
  ['Apoio técnico — manutenção','DER-SE',25.6,15,-1.5,'Não disputar'],['Verificação independente — via urbana','Prefeitura',3.2,30,9.8,'Condições']]
  .map(r=>({nome:r[0],orgao:r[1],valor:r[2],prob:r[3],margem:r[4],dec:r[5]}));
 let pipe=store.get('pipe',PIPE0);
+if(!pipe.some(r=>/CR\/4\/2026/.test(r.nome)))pipe.unshift({nome:'Centro Especializado TEA (CR/4/2026) — aguardando edital',orgao:'Pref. Cabo de Santo Agostinho',valor:15.86,prob:25,margem:8,dec:'Condições'});
 const DEC=['Disputar','Condições','Não disputar'];
 const COL={'Disputar':'var(--ok)','Condições':'var(--warn)','Não disputar':'var(--bad)'};
 function renderPipe(){
@@ -1588,7 +1600,7 @@ function obCalc(){
    <div class="tiles"><div class="tile"><div class="l">Preço orçado pelo órgão</div><div class="v">${R$(O)}</div></div><div class="tile"><div class="l">Nosso custo direto</div><div class="v">${R$(C)}</div></div>
    <div class="tile"><div class="l">Preço mínimo (margem ${pct(mar,0)})</div><div class="v">${R$(pmin)}</div><div class="s">${pct(1-pmin/(O||1),1)} abaixo do orçado</div></div><div class="tile"><div class="l">Preço de equilíbrio (lucro zero)</div><div class="v">${R$(C/(f||1))}</div><div class="s">desconto ${pct(prej,1)}</div></div></div>
    <div class="vis"><h4>Orçado vs. referência de mercado</h4><div class="gs" style="font-size:13px">Referência total: <b style="color:var(--ink)">${R$(Ref)}</b>. O orçado do órgão está <b style="color:var(--ink)">${pct(O/(Ref||1)-1,1)}</b> ${O>=Ref?'acima':'abaixo'} da referência${Math.abs(O/(Ref||1)-1)<=obv('ob_tol')/100?', dentro do parâmetro.':', fora do parâmetro de '+obv('ob_tol')+'%.'}</div></div>
-   ${nb?`<p class="hint" style="color:var(--bad)">${nb} item(ns) com preço orçado abaixo do nosso custo. Avalie pedir esclarecimento ou impugnar.</p>`:''}`;
+   <p class="hint">Valor estimado do edital: ${R$(obv('ob_est'))}. Soma dos itens orçados: ${R$(O)} (${pct(O/(obv('ob_est')||1),0)}). O restante costuma ser mão de obra, BDI e outros itens.</p>${nb?`<p class="hint" style="color:var(--bad)">${nb} item(ns) com preço orçado abaixo do nosso custo. Avalie pedir esclarecimento ou impugnar.</p>`:''}`;
   const ds=[0,.05,.10,.15,.20,.25].concat(dmax>0&&![0,.05,.1,.15,.2,.25].some(x=>Math.abs(x-dmax)<.005)?[dmax]:[]).sort((a,b)=>a-b);
   $('ob_sc').innerHTML=ds.map(d=>{const L=lucroDe(d),P=O*(1-d),m=P>0?L/P:0;const inex=d>lim+1e-9;
     const st=inex?['Preço baixo demais','p-bad']:L<0?['Prejuízo','p-bad']:m<mar?['Abaixo da meta','p-warn']:['Dentro da meta','p-ok'];
@@ -1607,7 +1619,7 @@ $('ob_rows').addEventListener('input',e=>{const t=e.target,i=t.dataset.ob;if(i==
 $('ob_rows').addEventListener('change',obRows);
 $('ob_rows').addEventListener('click',e=>{const d=e.target.dataset.obdel;if(d===undefined)return;ob.splice(+d,1);obSave();obAll();});
 $('ob_add').addEventListener('click',()=>{ob.push({d:'Novo item',u:'un',q:1,o:0,r:0,c:0,v:0});obSave();obAll();});
-['ob_imp','ob_adm','ob_mar','ob_lim','ob_tol','ob_pn','ob_pv'].forEach(id=>$(id).addEventListener('input',()=>{obCalc();if(id==='ob_tol')obRows();}));
+['ob_imp','ob_adm','ob_mar','ob_lim','ob_tol','ob_pn','ob_pv','ob_est'].forEach(id=>$(id).addEventListener('input',()=>{obCalc();if(id==='ob_tol')obRows();}));
 const pnum=s=>{s=String(s==null?'':s).trim().replace(/R\$\s?/,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0;};
 $('ob_imp_go').addEventListener('click',()=>{
   const lines=$('ob_paste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let n=0;
@@ -1665,6 +1677,7 @@ $('ob_metadd').addEventListener('click',()=>{met.push({n:'Novo método',dc:0,dt:
 ['ob_T0','ob_ind','ob_a','ob_b','ob_s','ob_dsel','ob_imp','ob_adm'].forEach(id=>$(id).addEventListener('input',()=>{obPrazo();obMet();}));
 const _obCalc=obCalc;obCalc=function(){_obCalc();obPrazo();obMet();};
 obPrazo();obMet();
+(function(){const d=Math.ceil((new Date('2026-12-18T09:59:00-03:00')-Date.now())/864e5);$('ob_dias').textContent=d>1?'faltam '+d+' dias':d===1?'amanhã':d===0?'hoje':'já passou';})();
 obAll();
 renderKb();
 
