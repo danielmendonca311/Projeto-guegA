@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
 </div></nav>
 <div class="wrap">
 
@@ -137,6 +137,45 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   </div>
 </section>
 
+<section id="comparacao">
+  <h2>Planilha do órgão decomposta × histórico de compras</h2>
+  <p class="lead">As composições da planilha foram abertas em insumos (material, mão de obra, equipamento) e os insumos iguais ou parecidos foram comparados com o que foi pago nas notas de compra.</p>
+  <div class="grid g4" id="cp_tiles"></div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px;font-size:15px">Preço orçado × preço pago</h3>
+    <table><thead><tr><th>Insumo</th><th>Un.</th><th class="n">Orçado</th><th class="n">Histórico (mediana)</th><th class="n">Diferença</th><th class="n">Valor orçado (R$)</th><th class="n">Compras</th><th>Confiança</th></tr></thead><tbody id="cp"></tbody></table>
+    <p class="note"><b>Confiança:</b> A = mesmo produto e unidade; B = produto parecido ou unidade convertida; C = poucas compras ou produto diferente, só referência. Diferença negativa = o histórico é mais barato que a planilha. Passe o mouse sobre a linha para ver faixa, última compra e observação.</p>
+    <div class="info" id="cp_info"></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:15px">Maiores materiais da planilha</h3>
+      <table><thead><tr><th>Insumo</th><th>Un.</th><th class="n">Quant.</th><th class="n">Preço</th><th class="n">Total (R$)</th></tr></thead><tbody id="abci"></tbody></table>
+      <p class="note">Custo direto, sem BDI. Fonte: composições analíticas do órgão (SINAPI 06/2026 e ORSE 04/2026).</p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:15px">Pontos para esclarecer com o órgão</h3>
+      <div class="alert"><b>Item 14.4, porta em alumínio:</b> 2.484,57 m², R$ 1.348.550 com BDI (8,5% da obra). A obra tem 3.954 m² construídos e 94 portas de madeira; essa área de porta de alumínio parece alta. Pode ser portão, gradil ou brise lançado como porta. Pedir esclarecimento do quantitativo.</div>
+      <div class="alert"><b>Item 6.18, tela soldada Q-335:</b> 12.948,16 m², R$ 1.512.604 com BDI (9,5% da obra). É 3,3 vezes a área construída. Pode ser a pavimentação de 8.679 m², mas vale confirmar onde a tela entra. O preço do ORSE equivale a R$ 15,2 por kg, contra R$ 6,5 por kg do CA-60 em barra no histórico.</div>
+      <div class="info">O regime é <b>empreitada por preço unitário</b>: o pagamento segue a medição. Quantidade a mais na planilha não vira margem; só infla o valor estimado e o desconto percentual aparente.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px;font-size:15px">Dados que ainda faltam</h3>
+    <ul class="clean">
+      <li><b>Mão de obra real (27% do custo direto):</b> salários e encargos de pedreiro, servente, armador, carpinteiro, pintor, eletricista e encanador na Konex ou na convenção coletiva de Pernambuco. O Sienge disponível não traz folha.</li>
+      <li><b>Cotações de fornecedor</b> dos itens sem histórico: tela soldada Q-335, forro de fibra mineral, porcelanato 90×90 e 63×63, tinta e primer epóxi, rejunte epóxi, vidro temperado 10 mm, ar-condicionado piso-teto, manta asfáltica 4 mm tipo III.</li>
+      <li><b>Dados da Konex:</b> acervo técnico (CATs), regime tributário, margem desejada, capacidade de caixa para a garantia, equipe e equipamentos próprios. Hoje o dashboard ainda usa premissas da Estratégica.</li>
+      <li><b>Sienge:</b> liberar permissão para pedidos de compra, cotações, contratos de empreitada e medições. Com isso dá para ver preço negociado e custo de mão de obra por obra. Hoje só as notas fiscais de compra respondem.</li>
+      <li><b>Histórico de lances:</b> concluir o levantamento de descontos de obras de edificação em PE no PNCP e achar o edital da concorrência perdida para a AB Corte Real.</li>
+      <li><b>Edital:</b> confirmar o critério de inexequibilidade (75% do valor estimado, art. 59 §4º), prazo para pedido de esclarecimento e condições de reajuste.</li>
+    </ul>
+  </div>
+  <ul class="clean hint">
+    <li><b>Limites:</b> preço de compra não é custo instalado: faltam frete, perda, estoque e impostos de cada fornecedor. As notas são de todas as empresas desse Sienge, com valor mínimo de R$ 3 mil, e não da Konex. Unidades convertidas pelo peso ou pela embalagem, conforme a coluna de observação.</li>
+    <li><b>Decomposição:</b> 556 insumos; a soma fecha com a planilha (R$ 12.554.814 contra R$ 12.546.391 sem BDI, diferença de 0,07%, de 13 itens sem composição detalhada).</li>
+  </ul>
+</section>
 <section id="prazo">
   <h2>Prazo × custo</h2>
   <p class="lead">Encurtar o prazo custa mais; esticar economiza pouco. Percentuais são simulação com hipóteses, aplicada ao custo atual do simulador.</p>
@@ -365,8 +404,23 @@ $('in_d').oninput=e=>{st.d=parseFloat(e.target.value);$('lb_d').textContent=P(st
 $('in_rk').checked=st.rk;$('in_rk').onchange=e=>{st.rk=e.target.checked;save();all();};
 $('in_real').checked=st.real;$('in_real').onchange=e=>{st.real=e.target.checked;save();all();};
 const PRECOS=[]; // preços de compra ficam fora do repositório
+const COMPARA=[];
+const INS_META={"n_ins": 556, "tot": 12554814, "mo": 3416226, "mat": 9138588, "plan": 12546391, "cov_v": 2535173, "cov_d": -320722};
+const ABCI=[{"d": "Tela aço soldada nervurada CA-60, Q-335, malha 15x15cm, ferro 8.0mm, painel 2,", "b": "OR", "c": "11145", "u": "m²", "q": 12948, "pu": 81.66, "v": 1057347}, {"d": "Portão/porta em alumínio cor N/B/P, de abrir, vazado, em tubo quadrado 2\"x1\",c", "b": "OR", "c": "9809", "u": "m²", "q": 2485, "pu": 380.0, "v": 944137}, {"d": "Cimento portland composto cp ii-32", "b": "SI", "c": "1379", "u": "KG", "q": 910250, "pu": 0.88, "v": 801020}, {"d": "MANTA ASFALTICA ELASTOMERICA EM POLIESTER 4 MM, TIPO III, CLASSE Material B, A", "b": "SI", "c": "4015", "u": "m²", "q": 5109, "pu": 79.1, "v": 404151}, {"d": "Placa de fibra mineral para forro, de 625 x 625 mm, e = 15 mm, borda reta, com", "b": "SI", "c": "39514", "u": "UN", "q": 16360, "pu": 23.06, "v": 377272}, {"d": "Areia media - posto jazida/fornecedor (retirado na jazida, sem transporte)", "b": "SI", "c": "370", "u": "m³", "q": 2081, "pu": 150.0, "v": 312113}, {"d": "Concreto usinado bombeavel, classe de resistencia c20, com brita 0 e 1, slump=", "b": "OR", "c": "34492", "u": "m³", "q": 562, "pu": 525.0, "v": 295024}, {"d": "Cerâmica 90 x 90cm, porcelanato, eliane, linha munari cimento polido ou simila", "b": "OR", "c": "13255", "u": "m²", "q": 1961, "pu": 149.47, "v": 293064}, {"d": "Tinta epoxi base agua premium, branca", "b": "SI", "c": "7304", "u": "L", "q": 2132, "pu": 99.67, "v": 212461}, {"d": "Primer epoxi / epoxidico", "b": "SI", "c": "44072", "u": "L", "q": 1335, "pu": 150.07, "v": 200282}, {"d": "Ar-condicionado split on/off, piso teto, 60.000 btu/h, ciclo frio, 60hz, class", "b": "SI", "c": "43189", "u": "UN", "q": 18, "pu": 9330.26, "v": 167945}, {"d": "PEDRA BRITADA N. 1 (9,5 A 19 MM) POSTO PEDREIRA/FORNECEDOR, SEM Material FRETE", "b": "SI", "c": "4721", "u": "m³", "q": 1336, "pu": 108.35, "v": 144789}, {"d": "Ar-condicionado split inverter, piso teto, 48000 btu/h, ciclo frio, 60hz, clas", "b": "SI", "c": "42420", "u": "UN", "q": 9, "pu": 15236.55, "v": 137129}, {"d": "Concreto usinado convencional (nao bombeavel) classe de resistencia c15, com b", "b": "SI", "c": "1523", "u": "m³", "q": 244, "pu": 537.4, "v": 130994}, {"d": "Cabo de cobre, flexivel, classe 4 ou 5, isolacao em pvc/a, antichama bwf-b, co", "b": "SI", "c": "1015", "u": "M", "q": 406, "pu": 301.55, "v": 122429}];
 (function(){const f=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 document.getElementById('pc').innerHTML=!PRECOS.length?'<tr><td colspan="7" class="hint">Dados de compra mantidos fora do repositório. Veja a versão publicada.</td></tr>':PRECOS.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.un)}</td><td class="n">${r.n}</td><td class="n">${f(r.med)}</td><td class="n">${f(r.p25)} a ${f(r.p75)}</td><td class="n">${f(r.ult)}</td><td>${r.ref?esc(r.ref)+': R$ '+f(r.refp):'<span class="hint">sem item igual</span>'}</td></tr>`).join('');})();
+(function(){const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});const r0=v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});
+const M=INS_META;
+document.getElementById('cp_tiles').innerHTML=[
+['Custo direto aberto',r0(M.tot),'556 insumos, sem BDI'],
+['Mão de obra e encargos',r0(M.mo),f(M.mo/M.tot*100,1)+'% do custo direto'],
+['Insumos comparados',COMPARA.length?r0(M.cov_v):'—',COMPARA.length?f(M.cov_v/M.tot*100,1)+'% do custo direto (confiança A e B)':'dados na versão publicada'],
+['Diferença ponderada',COMPARA.length?f(M.cov_d/M.cov_v*100,1)+'%':'—',COMPARA.length?'≈ '+r0(M.cov_d)+' no custo direto':'dados na versão publicada']
+].map(t=>`<div class="card tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+const gp={A:'p-ok',B:'p-warn',C:'p-mut'};
+document.getElementById('cp').innerHTML=COMPARA.length?COMPARA.map(r=>{const d=(r.med/r.orc-1)*100;return `<tr title="${esc('Faixa p25–p75: '+f(r.p25)+' a '+f(r.p75)+'. Última compra: R$ '+f(r.ult)+' em '+r.dt.split('-').reverse().join('/')+'. '+r.obs)}"><td>${esc(r.nome)}</td><td>${esc(r.un)}</td><td class="n">${f(r.orc)}</td><td class="n">${f(r.med)}</td><td class="n" style="color:${d<-5?'var(--ok)':d>5?'var(--bad)':'inherit'}">${d>0?'+':''}${f(d,0)}%</td><td class="n">${f(r.v,0)}</td><td class="n">${r.n}</td><td><span class="pill ${gp[r.g]}">${r.g}</span></td></tr>`}).join(''):'<tr><td colspan="8" class="hint">Os preços de compra ficam só na versão publicada do dashboard.</td></tr>';
+document.getElementById('cp_info').innerHTML=COMPARA.length?'<b>Leitura:</b> nos materiais comparáveis o histórico fica cerca de '+f(Math.abs(M.cov_d/M.cov_v*100),0)+'% abaixo da planilha. Diesel e brita estão acima; cimento, aço, cabos e argamassa colante estão abaixo. A manta asfáltica 4 mm é o maior item (R$ 404 mil orçados), mas só tem 1 compra de produto parecido: peça cotação antes de contar com a folga.':'';
+document.getElementById('abci').innerHTML=ABCI.map(a=>`<tr><td>${esc(a.d)} <span class="tag">${a.b}</span></td><td>${esc(a.u)}</td><td class="n">${f(a.q,0)}</td><td class="n">${f(a.pu)}</td><td class="n">${f(a.v,0)}</td></tr>`).join('');})();
 chartAbc();chartSrc();renderAt();renderCr();all();
 })();
 </script>
