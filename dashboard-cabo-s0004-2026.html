@@ -173,7 +173,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   </div>
   <ul class="clean hint">
     <li><b>Limites:</b> preço de compra não é custo instalado: faltam frete, perda, estoque e impostos de cada fornecedor. Os dados vêm de notas fiscais (mínimo R$ 3 mil) e de pedidos de compra (mínimo R$ 1,5 mil) de todas as empresas desse Sienge, e não da Konex. Unidades convertidas pelo peso ou pela embalagem, conforme a coluna de observação.</li>
-    <li><b>Decomposição:</b> 556 insumos; a soma fecha com a planilha (R$ 12.554.814 contra R$ 12.546.391 sem BDI, diferença de 0,07%, de 13 itens sem composição detalhada).</li>
+    <li><b>Decomposição:</b> 556 insumos somam R$ 12.554.814, contra R$ 12.720.054 da planilha sem BDI. A diferença de R$ 165 mil (1,3%) são 13 itens que o órgão lista sem composição detalhada e que não foram abertos.</li>
   </ul>
 </section>
 <section id="prazo">
@@ -425,6 +425,18 @@ document.getElementById('abci').innerHTML=ABCI.map(a=>`<tr><td>${esc(a.d)} <span
 const M=INS_META;
 document.getElementById('cp_tiles').innerHTML=[
 ['Custo direto aberto',r0(M.tot),'556 insumos, sem BDI'],
+['Mão de obra e encargos',r0(M.mo),f(M.mo/M.tot*100,1)+'% do custo direto'],
+['Insumos comparados',COMPARA.length?r0(M.cov_v):'—',COMPARA.length?f(M.cov_v/M.tot*100,1)+'% do custo direto (confiança A e B)':'dados na versão publicada'],
+['Diferença ponderada',COMPARA.length?f(M.cov_d/M.cov_v*100,1)+'%':'—',COMPARA.length?'≈ '+r0(M.cov_d)+' no custo direto':'dados na versão publicada']
+].map(t=>`<div class="card tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+const gp={A:'p-ok',B:'p-warn',C:'p-mut'};
+document.getElementById('cp').innerHTML=COMPARA.length?COMPARA.map(r=>{const d=(r.med/r.orc-1)*100;return `<tr title="${esc('Faixa p25–p75: '+f(r.p25)+' a '+f(r.p75)+'. Última compra: R$ '+f(r.ult)+' em '+r.dt.split('-').reverse().join('/')+'. '+r.obs)}"><td>${esc(r.nome)}</td><td>${esc(r.un)}</td><td class="n">${f(r.orc)}</td><td class="n">${f(r.med)}</td><td class="n" style="color:${d<-5?'var(--ok)':d>5?'var(--bad)':'inherit'}">${d>0?'+':''}${f(d,0)}%</td><td class="n">${f(r.v,0)}</td><td class="n">${r.n}</td><td><span class="pill ${gp[r.g]}">${r.g}</span></td></tr>`}).join(''):'<tr><td colspan="8" class="hint">Os preços de compra ficam só na versão publicada do dashboard.</td></tr>';
+document.getElementById('cp_info').innerHTML=COMPARA.length?'<b>Leitura:</b> nos materiais comparáveis o histórico fica cerca de '+f(Math.abs(M.cov_d/M.cov_v*100),0)+'% abaixo da planilha. Diesel e brita estão acima; cimento, aço, cabos e argamassa colante estão abaixo. Os maiores itens sem comparação firme são a tela Q-335 (R$ 1,06 mi) e a manta asfáltica 4 mm (R$ 404 mil), ambos com preço bem abaixo no histórico mas só 2 a 4 registros parecidos: peça cotação antes de contar com a folga.':'';
+document.getElementById('abci').innerHTML=ABCI.map(a=>`<tr><td>${esc(a.d)} <span class="tag">${a.b}</span></td><td>${esc(a.u)}</td><td class="n">${f(a.q,0)}</td><td class="n">${f(a.pu)}</td><td class="n">${f(a.v,0)}</td></tr>`).join('');})();
+(function(){const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});const r0=v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});
+const M=INS_META;
+document.getElementById('cp_tiles').innerHTML=[
+['Custo direto aberto',r0(M.tot),'556 insumos, sem BDI (planilha: R$ 12,72 mi; faltam 13 itens sem composição)'],
 ['Mão de obra e encargos',r0(M.mo),f(M.mo/M.tot*100,1)+'% do custo direto'],
 ['Insumos comparados',COMPARA.length?r0(M.cov_v):'—',COMPARA.length?f(M.cov_v/M.tot*100,1)+'% do custo direto (confiança A e B)':'dados na versão publicada'],
 ['Diferença ponderada',COMPARA.length?f(M.cov_d/M.cov_v*100,1)+'%':'—',COMPARA.length?'≈ '+r0(M.cov_d)+' no custo direto':'dados na versão publicada']
