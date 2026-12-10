@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
 </div></nav>
 <div class="wrap">
 
@@ -133,6 +133,45 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
       <li><b>Limite da comparação:</b> a planilha traz composições (material, mão de obra e equipamento), e o histórico traz o preço do material comprado. Só dá para comparar item a item quando o insumo é o mesmo, como concreto. Para o resto, é preciso decompor as composições do órgão.</li>
       <li><b>Base:</b> notas de R$ 3 mil ou mais (1.684 de 9.170 notas do período), de todas as empresas desse Sienge. Unidades inferidas pelo código e pelo preço. Não são custos da empresa que vai disputar.</li>
       <li><b>Porta de alumínio:</b> só 5 compras, de R$ 504 a R$ 2.120 por unidade; a planilha cobra por m². Sem as medidas, não se compara.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="atestados">
+  <h2>Atestados da Konex × exigência do TR 15.4</h2>
+  <p class="lead">Soma das quantidades das CATs do engenheiro Givaldo (8 contratos), lidas nas planilhas anexas. Valores aproximados, a confirmar com o engenheiro antes de usar na proposta.</p>
+  <div class="card">
+    <table><thead><tr><th>Parcela exigida</th><th class="n">Mínimo (50%)</th><th class="n">Konex tem (aprox.)</th><th class="n">Falta</th><th>Situação</th><th>De onde vem</th></tr></thead><tbody>
+      <tr><td>Pintura epóxi/látex</td><td class="n">8.029 m²</td><td class="n">~10.000 m² só nas Escolas do Cabo</td><td class="n">0</td><td><span class="pill p-ok">Coberta</span></td><td>Escolas do Cabo (látex 10.013 m²), Palace (~12,5 mil m²), Mercado Abreu e Lima (epóxi ~9 mil m²)</td></tr>
+      <tr><td>Impermeabilização de superfície</td><td class="n">2.449 m²</td><td class="n">~7.100 m² com o Jaboatão; ~2.000 m² sem ele</td><td class="n">0 (ou ~450 m²)</td><td><span class="pill p-warn">Depende do Jaboatão</span></td><td>Jaboatão ~5.150 m² (manutenção, em andamento); Escolas ~1.015; Palace ~779; Saúde ~183; Escritório ~18</td></tr>
+      <tr><td>Concreto estrutural</td><td class="n">1.005 m³</td><td class="n">~160 a 280 m³</td><td class="n">~730 m³ ou mais</td><td><span class="pill p-bad">Falta</span></td><td>Mercado 135 m³, Jaboatão 117 m³, Saúde 20 m³ (a CAT diz 20,28; a planilha mostra 5,76)</td></tr>
+      <tr><td>Forro de fibra mineral</td><td class="n">2.989 m²</td><td class="n">~330 m²</td><td class="n">~2.650 m²</td><td><span class="pill p-bad">Falta</span></td><td>Escritório Bugaty. Os demais forros das planilhas são PVC ou gesso</td></tr>
+      <tr><td>Equipamento hospitalar</td><td class="n">1.977 m²</td><td class="n">0</td><td class="n">1.977 m²</td><td><span class="pill p-bad">Falta</span></td><td>Saúde Jaboatão é manutenção em unidades de saúde, não equipamento hospitalar</td></tr>
+    </tbody></table>
+    <div class="alert"><b>Conclusão:</b> a Konex sozinha cobre só a pintura (e a impermeabilização, se o Jaboatão for aceito). A SBM precisa trazer obra de saúde ou hospitalar (~1.977 m²), concreto estrutural (~730 m³ ou mais) e forro de fibra mineral (~2.650 m²).</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px;font-size:15px">CATs recebidas</h3>
+    <table><thead><tr><th>Obra</th><th>Contratante</th><th class="n">Valor</th><th>Situação</th><th class="n">Área</th><th>Vale pelo item 15.4.9?</th></tr></thead><tbody>
+      <tr><td>Reforma e ampliação das escolas, Regional 3</td><td>Prefeitura do Cabo</td><td class="n">R$ 5,90 mi</td><td>Concluída em 09/2025</td><td class="n">2.404 m² obra + 1.080 m² reforma</td><td><span class="pill p-ok">Sim</span></td></tr>
+      <tr><td>Reforma da coberta do Mercado de Abreu e Lima</td><td>Ver CAT</td><td class="n">R$ 4,97 mi</td><td>Concluída em 06/2026</td><td class="n">1.872 m² obra + 6.153 m² reforma</td><td><span class="pill p-ok">Sim</span></td></tr>
+      <tr><td>Reforma do Hotel Palace, Garanhuns</td><td>Ver CAT</td><td class="n">R$ 0,49 mi</td><td>Concluída em 04/2026</td><td class="n">4.357 m²</td><td><span class="pill p-ok">Sim</span></td></tr>
+      <tr><td>Galpões Bugaty</td><td>Ver CAT</td><td class="n">R$ 3,45 mi</td><td>Concluída em 03/2026</td><td class="n">5.000 m²</td><td><span class="pill p-ok">Sim</span></td></tr>
+      <tr><td>Escritório Bugaty</td><td>Ver CAT</td><td class="n">R$ 1,35 mi</td><td>Concluída em 08/2026</td><td class="n">330 m²</td><td><span class="pill p-ok">Sim</span></td></tr>
+      <tr><td>Manutenção predial, Jaboatão (Educação)</td><td>Prefeitura do Jaboatão</td><td class="n">R$ 5,47 mi</td><td>Em andamento desde 05/2024</td><td class="n">7.875 m²</td><td><span class="pill p-warn">Sim, por ter mais de 1 ano. Órgão pode recusar manutenção</span></td></tr>
+      <tr><td>Manutenção predial, Jaboatão (Saúde)</td><td>Fundo Municipal de Saúde</td><td class="n">R$ 2,74 mi</td><td>Em andamento desde 09/2024</td><td class="n">3.937 m² + 281 m² metálica</td><td><span class="pill p-warn">Sim, por ter mais de 1 ano. Órgão pode recusar manutenção</span></td></tr>
+      <tr><td>Manutenção, Suape (Consórcio SBM/Konex)</td><td>Suape</td><td class="n">R$ 4,74 mi</td><td>Em andamento desde 19/03/2026</td><td class="n">3.874 m²</td><td><span class="pill p-bad">Não, só a partir de 19/03/2027</span></td></tr>
+    </tbody></table>
+    <p class="note">A CAT da Educação Jaboatão parece ser o mesmo contrato da CAT "Manut. Predial Jaboatão" já analisada (mesmo valor e mesma data de início). Confirmar com o engenheiro antes de contar duas vezes.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px;font-size:15px">Consórcio com a SBM</h3>
+    <ul class="clean hint">
+      <li>Edital 12.12: os atestados técnicos dos consorciados se somam.</li>
+      <li>Edital 12.12.1: a exigência econômico-financeira sobe 10% no consórcio, salvo se todos forem ME ou EPP.</li>
+      <li>Lei 14.133, art. 15: compromisso de constituição, empresa líder, responsabilidade solidária e registro antes do contrato. O edital diz "quando permitida"; confirmar por esclarecimento até 15/12.</li>
+      <li>Pedir à SBM: CATs com quantidades por serviço, principalmente obras de saúde e estruturas de concreto, balanços, regime tributário e caixa para a garantia (1% da proposta, ~R$ 159 mil).</li>
+      <li>Pergunta ao órgão: forro de PVC ou gesso vale como equivalente a fibra mineral? Manutenção predial vale como impermeabilização?</li>
     </ul>
   </div>
 </section>
