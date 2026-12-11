@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#conferir">Itens a conferir</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
 </div></nav>
 <div class="wrap">
 
@@ -149,6 +149,40 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="card" style="margin-top:12px">
     <h3 style="margin:0 0 6px;font-size:15px">Maiores capítulos</h3>
     <table><thead><tr><th>Cap.</th><th>Descrição</th><th class="n">Total (R$)</th><th class="n">%</th></tr></thead><tbody><tr><td>6</td><td>Estrutura e vedação (tela, concreto)</td><td class='n'>3.966.005</td><td class='n'>25.0%</td></tr><tr><td>14</td><td>Esquadrias</td><td class='n'>1.901.191</td><td class='n'>12.0%</td></tr><tr><td>22</td><td>Urbanização e pisos externos</td><td class='n'>1.620.954</td><td class='n'>10.2%</td></tr><tr><td>12</td><td>Impermeabilização</td><td class='n'>1.268.880</td><td class='n'>8.0%</td></tr><tr><td>9</td><td>Revestimentos de piso e parede</td><td class='n'>934.703</td><td class='n'>5.9%</td></tr><tr><td>10</td><td>Forros</td><td class='n'>867.154</td><td class='n'>5.5%</td></tr><tr><td>1</td><td>Administração local</td><td class='n'>788.036</td><td class='n'>5.0%</td></tr><tr><td>18</td><td>Ar-condicionado e equipamentos</td><td class='n'>635.476</td><td class='n'>4.0%</td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="conferir">
+  <h2>Itens a conferir na planilha e cenários A, B e C</h2>
+  <p class="lead">Pontos levantados na análise da curva ABC da Konex (10/12/2026). Em preço unitário o órgão paga só o que for medido. Item sem execução sai da receita e do custo, mas leva junto a margem que ele daria.</p>
+  <div class="card">
+    <table><thead><tr><th>Item</th><th>O que parece errado</th><th class="n">Valor com BDI (R$)</th></tr></thead><tbody>
+      <tr><td>6.18</td><td>Tela Q-335 em 12.948 m² (~69,5 t), contra ~25 t do resto da armação</td><td class="n">1.512.604</td></tr>
+      <tr><td>14.4</td><td>Porta de alumínio tipo gradil em 2.484 m², com ~94 portas de madeira no projeto</td><td class="n">1.348.550</td></tr>
+      <tr><td>22.2 e 22.3</td><td>Lixamento e epóxi em 6.620 m² de piso externo, o que é incomum</td><td class="n">691.525</td></tr>
+      <tr><td>12.2</td><td>Proteção mecânica vertical com a mesma área da manta (4.514 m²)</td><td class="n">460.426</td></tr>
+      <tr><td>9.3</td><td>Unidade em m³ com a quantidade de m² (192,86). Com 3 cm seriam ~5,8 m³</td><td class="n">225.538</td></tr>
+      <tr><td>6.19 e 6.20</td><td>2.010 m³ de concreto em betoneira de 400 L com bomba. Fôrmas de só ~1.550 m²</td><td class="n">1.587.056</td></tr>
+      <tr><td>10.1 e 10.2</td><td>Forro de 7.681 m² contra ~3.637 m² de piso interno</td><td class="n">—</td></tr>
+      <tr><td>Códigos repetidos</td><td>Dez itens repetem o código de outro (ex.: 7.1 e 24.16, 8.3 e 9.2). Conferir quantidade em dobro</td><td class="n">—</td></tr>
+      <tr><td>Base ORSE</td><td>50 itens usam data-base de Sergipe numa obra de Pernambuco. Perguntar se o edital aceita</td><td class="n">—</td></tr>
+    </tbody></table>
+    <p class="note">Os cinco primeiros itens (6.18, 14.4, 22.2 e 22.3, 12.2 e 9.3) somam cerca de R$ 4,2 mi. Os concretos e o forro mudam conforme o projeto, e não entram nos cenários. Fonte: planilha Curva ABC da Konex.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px;font-size:15px">Cenários de execução</h3>
+    <table><thead><tr><th>Cenário</th><th>O que é executado</th><th class="n">Preço global (R$)</th><th class="n">Custo com reserva (R$)</th><th class="n">Folga a 0% (partida)</th><th class="n">Folga a 0% (preços reais)</th></tr></thead><tbody>
+      <tr><td>A</td><td>Tudo como na planilha</td><td class="n">15.856.953</td><td class="n">13.604.098</td><td class="n" style="color:var(--bad)">−1.077.105</td><td class="n" style="color:var(--ok)">+43.895</td></tr>
+      <tr><td>B</td><td>Sem 6.18 e 14.4</td><td class="n">12.995.799</td><td class="n">11.149.510</td><td class="n" style="color:var(--bad)">−882.829</td><td class="n" style="color:var(--bad)">−328.829</td></tr>
+      <tr><td>C</td><td>Sem 6.18, 14.4, 12.2, 22.2 e 22.3; 9.3 com 5,8 m³</td><td class="n">11.625.092</td><td class="n">9.973.533</td><td class="n" style="color:var(--bad)">−789.710</td><td class="n" style="color:var(--bad)">−235.710</td></tr>
+    </tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>Desconto</th><th class="n">A (partida)</th><th class="n">B (partida)</th><th class="n">C (partida)</th><th class="n">A (reais)</th><th class="n">B (reais)</th><th class="n">C (reais)</th></tr></thead><tbody>
+      <tr><td>0%</td><td class="n">−1.077.105</td><td class="n">−882.829</td><td class="n">−789.710</td><td class="n">+43.895</td><td class="n">−328.829</td><td class="n">−235.710</td></tr>
+      <tr><td>5%</td><td class="n">−1.703.455</td><td class="n">−1.396.163</td><td class="n">−1.248.902</td><td class="n">−582.455</td><td class="n">−842.163</td><td class="n">−694.902</td></tr>
+      <tr><td>10%</td><td class="n">−2.329.804</td><td class="n">−1.909.497</td><td class="n">−1.708.093</td><td class="n">−1.208.804</td><td class="n">−1.355.497</td><td class="n">−1.154.093</td></tr>
+    </tbody></table>
+    <div class="info"><b>Leitura:</b> só o cenário A com preços reais fecha, e só a 0% de desconto. Retirar itens reduz o prejuízo no preço de partida (esses itens têm margem negativa no modelo) mas tira a economia da tela nos preços reais. No cenário C as garantias caem para R$ 116 mil (proposta) e R$ 581 mil (contrato).</div>
+    <p class="note">Preços reais = custo de partida menos as economias estimadas no histórico de compras (R$ 334 mil em materiais comparáveis, R$ 220 mil na manta e R$ 567 mil na tela, esta só no cenário A). Custo máximo = preço × (1 − 9% impostos − 5% administração − 7% margem), hipóteses minhas. Reserva de riscos de 6,95% sobre o custo direto.</p>
   </div>
 </section>
 
