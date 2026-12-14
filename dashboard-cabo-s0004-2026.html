@@ -56,7 +56,7 @@ svg text{font-family:inherit}
 footer{margin-top:30px;color:var(--mut);font-size:12.5px}
 @media print{nav{display:none}body{background:#fff}.card{break-inside:avoid}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.sub,.count span{color:#333}}
 @media(max-width:520px){.g2{grid-template-columns:1fr}.verdict{flex-direction:column;align-items:flex-start}}
-</style>
+.btn{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer}.btn:hover{background:#eef2f7}input[type=number]{padding:3px 5px;border:1px solid var(--line);border-radius:4px;font:inherit}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#conferir">Itens a conferir</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#conferir">Itens a conferir</a><a href="#descontos">Desconto por insumo</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
 </div></nav>
 <div class="wrap">
 
@@ -191,6 +191,23 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
     <div class="info"><b>Método de trabalho:</b> começar sempre pela curva ABC da planilha do órgão; preço de cada item como na planilha, sem mudar item nem quantidade (preço unitário); negociar fornecedor primeiro nos serviços da classe A.</div>
     <div class="info"><b>Leitura:</b> só o cenário A com preços reais fecha, e só a 0% de desconto. Retirar itens reduz o prejuízo no preço de partida (esses itens têm margem negativa no modelo) mas tira a economia da tela nos preços reais. No cenário C as garantias caem para R$ 116 mil (proposta) e R$ 581 mil (contrato).</div>
     <p class="note">Preços reais = custo de partida menos as economias estimadas no histórico de compras (R$ 334 mil em materiais comparáveis, R$ 220 mil na manta e R$ 567 mil na tela, esta só no cenário A). Custo máximo = preço × (1 − 9% impostos − 5% administração − 7% margem), hipóteses minhas. Reserva de riscos de 6,95% sobre o custo direto.</p>
+  </div>
+</section>
+
+<section id="descontos">
+  <h2>Desconto por insumo e efeito na margem</h2>
+  <p class="lead">Cada insumo tem um desconto de compra. O desconto vira economia no custo e aumenta o desconto máximo que a proposta aguenta. Edite a coluna "Desconto aplicado". Base: cenário A (tudo executado), custo direto R$ 12,72 mi e reserva de riscos de 6,95%.</p>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button id="dc_ab" class="btn">Aplicar histórico (confiança A e B)</button>
+      <button id="dc_all" class="btn">Aplicar histórico (A, B e C)</button>
+      <button id="dc_zero" class="btn">Zerar</button>
+      <label style="margin-left:auto">Desconto dado na proposta (%) <input id="dc_d" type="number" value="0" min="0" max="30" step="1" style="width:70px"></label>
+    </div>
+    <div id="dc_tiles" class="grid g4"></div>
+    <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Insumo</th><th>Un.</th><th class="n">Preço orçado (R$)</th><th class="n">Custo orçado (R$)</th><th class="n">Histórico</th><th>Conf.</th><th class="n">Desconto aplicado (%)</th><th class="n">Economia (R$)</th></tr></thead><tbody id="dc"></tbody>
+    <tfoot><tr><td colspan="3">Demais insumos (sem histórico comparável)</td><td class="n" id="dc_rest"></td><td></td><td></td><td class="n"><input id="dc_o" type="number" value="0" step="0.5" style="width:70px"></td><td class="n" id="dc_ro"></td></tr></tfoot></table></div>
+    <p class="note">Desconto aplicado = quanto menos que o preço orçado você espera pagar. Histórico = mediana das compras da SBM no Sienge contra o preço orçado (negativo = compra mais barata). Os botões aplicam só as diferenças negativas (compra mais barata); onde a compra é mais cara (ex.: brita, diesel), digite um desconto negativo para ver o efeito. Confiança C usa poucas compras ou produto diferente: use só como referência até ter cotação. Cenário B ou C mudam o custo direto: este quadro usa o cenário A.</p>
   </div>
 </section>
 
@@ -542,6 +559,39 @@ document.getElementById('cp').innerHTML=COMPARA.length?COMPARA.map(r=>{const d=(
 document.getElementById('cp_info').innerHTML=COMPARA.length?'<b>Leitura:</b> nos materiais comparáveis o histórico fica cerca de '+f(Math.abs(M.cov_d/M.cov_v*100),0)+'% abaixo da planilha. Diesel e brita estão acima; cimento, aço, cabos e argamassa colante estão abaixo. Os maiores itens sem comparação firme são a tela Q-335 (R$ 1,06 mi) e a manta asfáltica 4 mm (R$ 404 mil), ambos com preço bem abaixo no histórico mas só 2 a 4 registros parecidos: peça cotação antes de contar com a folga.':'';
 document.getElementById('abci').innerHTML=ABCI.map(a=>`<tr><td>${esc(a.d)} <span class="tag">${a.b}</span></td><td>${esc(a.u)}</td><td class="n">${f(a.q,0)}</td><td class="n">${f(a.pu)}</td><td class="n">${f(a.v,0)}</td></tr>`).join('');})();
 chartAbc();chartSrc();renderAt();renderCr();all();
+})();
+</script>
+<script>
+(function(){
+const DR=[["Tela soldada Q-335 (por peso)", "m²", 81.66, 1057347, null, "C"], ["Cimento Portland CP II-32", "kg", 0.89, 888378, null, "A"], ["Manta asfáltica 4 mm", "m²", 79.1, 404151, null, "C"], ["Forro de fibra mineral (R$/m²)", "m²", 59.03, 377272, null, "C"], ["Areia média", "m³", 146.7, 336992, null, "B"], ["Concreto usinado C20", "m³", 526.18, 305960, null, "B"], ["Tinta epóxi base água", "L", 100.91, 215514, null, "B"], ["Brita 1", "m³", 108.39, 145058, null, "B"], ["Ar-condicionado piso-teto inverter 48.000 BTU", "un", 15236.55, 137129, null, "C"], ["Óleo diesel S-10/S-500", "L", 7.55, 120435, null, "A"], ["Alvenaria cerâmica (R$ por m² de parede)", "m²", 26.86, 112824, null, "B"], ["Cal hidratada", "kg", 1.8, 89165, null, "C"], ["Cabo de cobre nu 35 mm²", "m", 47.39, 82339, null, "A"], ["Primer para manta asfáltica", "L", 30.25, 80181, null, "C"], ["Aço CA-50 10,0 mm", "kg", 7.81, 65431, null, "A"], ["Cabo de cobre flexível 50 mm²", "m", 64.2, 60097, null, "B"], ["Janela correr alumínio 120×150 (R$/m²)", "m²", 281.42, 56103, null, "B"], ["Aço CA-50 12,5 mm", "kg", 6.77, 54902, null, "A"], ["Janela correr alumínio 100×120 (R$/m²)", "m²", 249.17, 54852, null, "B"], ["Tela soldada Q-196 (R$/m²)", "m²", 23.18, 36554, null, "C"], ["Aço CA-60 5,0 mm", "kg", 7.39, 33539, null, "A"], ["Bombeamento de concreto", "m³", 53.98, 30334, null, "C"], ["Argamassa colante AC-III", "kg", 2.98, 27142, null, "A"], ["Ar-condicionado split hi-wall inverter 18.000 BTU", "un", 3374.9, 26999, null, "B"], ["Aço CA-50 8,0 mm", "kg", 8.29, 26313, null, "A"], ["Cabo de cobre flexível 4 mm²", "m", 4.75, 21262, null, "B"], ["Selador acrílico", "L", 13.53, 21257, null, "C"], ["Locação container escritório", "mês", 1600.0, 19200, null, "A"], ["Cabo de cobre flexível 35 mm²", "m", 43.42, 14125, null, "B"], ["Bacia sanitária com caixa acoplada", "un", 411.02, 13153, null, "A"], ["Locação container sanitário", "mês", 1054.51, 12654, null, "A"], ["Ar-condicionado piso-teto inverter 36.000 BTU", "un", 11085.75, 11086, null, "C"], ["Tubo PVC esgoto DN150 série normal", "m", 40.59, 10705, null, "C"], ["Aço CA-50 6,3 mm", "kg", 8.24, 10492, null, "A"], ["Locação container almoxarifado", "mês", 800.0, 9600, null, "A"], ["Cabo de cobre flexível 25 mm²", "m", 30.72, 9354, null, "B"], ["Concreto usinado C25", "m³", 623.77, 8677, null, "A"], ["Cabo de cobre flexível 16 mm²", "m", 19.81, 7390, null, "B"], ["Tubo PVC esgoto DN100 série normal", "m", 15.53, 4997, null, "B"], ["Cabo de cobre flexível 10 mm²", "m", 12.44, 4640, null, "B"], ["Cabo de cobre flexível 6 mm²", "m", 7.59, 2265, null, "B"]],CUST=12720053.934700,REST=7714185.934700,P0=15856952.93,RES=0.0695,K=0.79,PRIV=false;
+const f=(v,n=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const R=v=>'R$ '+f(v);
+const ap=DR.map(r=>0);
+function setHist(grades){DR.forEach((r,i)=>{ap[i]=(r[4]!=null&&r[4]<0&&grades.includes(r[5]))?Math.abs(r[4]):0;});render();}
+function render(){
+ const rb=document.getElementById('dc');
+ rb.innerHTML=DR.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${f(r[2],2)}</td><td class="n">${f(r[3])}</td><td class="n">${r[4]==null?'—':(r[4]>0?'+':'')+f(r[4],1)+'%'}</td><td><span class="pill ${r[5]=='A'?'p-ok':r[5]=='B'?'p-warn':'p-mut'}">${r[5]}</span></td><td class="n"><input type="number" step="0.5" value="${ap[i]}" data-i="${i}" style="width:70px"></td><td class="n">${f(r[3]*ap[i]/100)}</td></tr>`).join('');
+ rb.querySelectorAll('input').forEach(e=>e.onchange=()=>{ap[+e.dataset.i]=parseFloat(e.value)||0;render();});
+ const o=parseFloat(document.getElementById('dc_o').value)||0;
+ document.getElementById('dc_rest').textContent=f(REST);
+ document.getElementById('dc_ro').textContent=f(REST*o/100);
+ const eco=DR.reduce((s,r,i)=>s+r[3]*ap[i]/100,0)+REST*o/100;
+ const D=CUST-eco, C=D*(1+RES);
+ const d=(parseFloat(document.getElementById('dc_d').value)||0)/100;
+ const P=P0*(1-d), cmax=P*K, folga=cmax-C, dmax=(1-C/(P0*K))*100;
+ const mar=(P*(1-0.09-0.05)-C)/P*100;
+ const t=(l,v,s,c)=>`<div class="tile"><div class="l">${l}</div><div class="v" style="color:${c||'inherit'}">${v}</div><div class="s">${s}</div></div>`;
+ document.getElementById('dc_tiles').innerHTML=
+  t('Economia nos insumos',R(eco),f(eco/CUST*100,1)+'% do custo direto')+
+  t('Custo com reserva',R(C),'Antes: '+R(CUST*(1+RES)))+
+  t('Desconto máximo na proposta',f(dmax,1)+'%','Onde a folga zera',dmax>=0?'var(--ok)':'var(--bad)')+
+  t('Folga a '+f(d*100,0)+'% de desconto',R(folga),'Margem líquida '+f(mar,1)+'%',folga>=0?'var(--ok)':'var(--bad)');
+}
+document.getElementById('dc_ab').onclick=()=>{if(PRIV)setHist(['A','B']);};
+document.getElementById('dc_all').onclick=()=>{if(PRIV)setHist(['A','B','C']);};
+document.getElementById('dc_zero').onclick=()=>{ap.fill(0);document.getElementById('dc_o').value=0;render();};
+document.getElementById('dc_d').onchange=render;document.getElementById('dc_o').onchange=render;
+render();
 })();
 </script>
 </body>
