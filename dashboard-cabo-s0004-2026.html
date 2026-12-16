@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#conferir">Itens a conferir</a><a href="#descontos">Desconto por insumo</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
+  <a href="#decisao">Decisão</a><a href="#preco">Preço e desconto</a><a href="#orcamento">Orçamento do órgão</a><a href="#custos">Custos reais</a><a href="#comparacao">Planilha × histórico</a><a href="#prazo">Prazo × custo</a><a href="#riscos">Riscos</a><a href="#habilitacao">Habilitação</a><a href="#abc">Curva ABC</a><a href="#conferir">Itens a conferir</a><a href="#descontos">Desconto por insumo</a><a href="#deducoes">Deduções e reajuste</a><a href="#atestados">Atestados</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital e alertas</a><a href="#premissas">Premissas</a>
 </div></nav>
 <div class="wrap">
 
@@ -211,6 +211,50 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   </div>
 </section>
 
+<section id="deducoes">
+  <h2>Deduções sobre o preço e reajuste</h2>
+  <p class="lead">O BDI do edital (24,67%) deixa 19,8% do preço para impostos, administração e lucro. O Carlos fala em ~30% só de impostos e administração. Edite os percentuais e veja o desconto que o custo suporta.</p>
+  <div class="card">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+      <label>Impostos + administração (% do preço) <input id="dd_i" type="number" value="30" min="0" max="60" step="1" style="width:70px"></label>
+      <label>Margem desejada (%) <input id="dd_m" type="number" value="0" min="0" max="30" step="1" style="width:70px"></label>
+      <label>Cenário <select id="dd_c"><option value="A">A: tudo executado</option><option value="B2">B2: sem tela, portas 156 m²</option><option value="C2">C2: B2 e sem 12.2, 22.2, 22.3 e 9.3 (5,8 m³)</option></select></label>
+      
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th class="n">Desconto no lance</th><th class="n">Receita (R$)</th><th class="n">Custo máximo (R$)</th><th class="n">Custo com reserva (R$)</th><th class="n">Folga (R$)</th><th class="n">Redução necessária no custo</th></tr></thead><tbody id="dd_b"></tbody></table></div>
+    <p class="note">Custo com reserva = custo direto SINAPI/ORSE × 1,0695. A redução necessária diz quanto o custo real precisa ficar abaixo desse número para a folga zerar. Desconto aplicado de forma uniforme; o plano da Niede (13,9%) concentra 85% no item 14.4, que pode não ser executado. Hipóteses de impostos e administração a confirmar com a Niede.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Reajuste, segundo o edital</h3>
+    <ul>
+      <li>Sem reajuste nos 12 meses iniciais do contrato (contrato, cláusula 6.1; TR 23.1).</li>
+      <li>Só há reajuste <b>se houver prorrogação</b> depois dos 12 meses, a pedido da contratada, pelo INCC-DI, desde a data do orçamento estimado (SINAPI 06/2026).</li>
+      <li>Execução: 12 meses. Vigência: 24 meses.</li>
+      <li>Assinatura em março/2027 e obra de 12 meses: não conte com reajuste no preço do lance.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function(){
+const f=(v,n=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const R=v=>'R$ '+f(v);
+const SC={A:[15856952.93,13604098],B2:[13082642,11224011],C2:[11711935,10048034]};
+const SG=0;
+function render(){
+ const ded=(parseFloat(document.getElementById('dd_i').value)||0)/100+(parseFloat(document.getElementById('dd_m').value)||0)/100;
+ const c=SC[document.getElementById('dd_c').value];
+ const s=document.getElementById('dd_s');
+ const custo=c[1]-(s&&s.checked?SG:0);
+ document.getElementById('dd_b').innerHTML=[0,5,8.8,13.9].map(d=>{
+  const rec=c[0]*(1-d/100), cm=rec*(1-ded), fo=cm-custo, red=(cm/custo-1)*100;
+  const cor=fo>=0?'var(--ok)':'var(--bad)';
+  return `<tr><td class="n">${f(d,1)}%</td><td class="n">${f(rec)}</td><td class="n">${f(cm)}</td><td class="n">${f(custo)}</td><td class="n" style="color:${cor}">${f(fo)}</td><td class="n">${fo>=0?'—':f(red,1)+'%'}</td></tr>`;}).join('');
+}
+['dd_i','dd_m','dd_c','dd_s'].forEach(i=>{const e=document.getElementById(i);if(e)e.onchange=render;});
+render();
+})();
+</script>
 <section id="atestados">
   <h2>Atestados da Konex × exigência do TR 15.4</h2>
   <p class="lead">Soma das quantidades das CATs do engenheiro Givaldo (8 contratos), lidas nas planilhas anexas. Valores aproximados, a confirmar com o engenheiro antes de usar na proposta.</p>
