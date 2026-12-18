@@ -65,7 +65,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   <div class="count"><b id="dias">—</b><span id="diasl">até a sessão</span></div>
 </div></header>
 <nav><div class="wrap">
-  <a href="#preco">Preço e desconto</a><a href="#itens">Desconto por item</a><a href="#abc">Curva ABC</a><a href="#descontos">Desconto por insumo</a><a href="#deducoes">Deduções e reajuste</a><a href="#comparacao">Planilha × histórico</a>
+  <a href="#preco">Preço e desconto</a><a href="#ranking">Ranking dos lances</a><a href="#itens">Desconto por item</a><a href="#abc">Curva ABC</a><a href="#descontos">Desconto por insumo</a><a href="#deducoes">Deduções e reajuste</a><a href="#comparacao">Planilha × histórico</a>
 </div></nav>
 <div class="wrap">
 
@@ -91,6 +91,22 @@ footer{margin-top:30px;color:var(--mut);font-size:12.5px}
   </div>
 </section>
 
+<section id="ranking">
+  <h2>Ranking dos lances</h2>
+  <p class="lead">Melhores lances informados na sessão de 18/12/2026. A margem estimada usa o cenário, os impostos, a reserva e a economia de compras definidos na seção “Desconto por item”. Edite o lance da Konex para simular a posição.</p>
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:end">
+      <label>Lance da Konex (R$)<br><input id="rk_k" type="number" value="13667077.17" step="1000" style="width:150px"></label>
+      <label>Redução mínima entre lances (R$)<br><input id="rk_s" type="number" value="1000" step="500" style="width:130px"></label>
+      <label>Margem mínima aceitável (%)<br><input id="rk_m" type="number" value="0" step="0.5" style="width:90px"></label>
+    </div>
+  </div>
+  <div class="grid g4" id="rk_t" style="margin-top:12px"></div>
+  <div class="card" style="margin-top:12px">
+    <div style="overflow-x:auto"><table><thead><tr><th>Pos.</th><th>Empresa</th><th>Part.</th><th class="n">Lance (R$)</th><th class="n">Desconto</th><th class="n">Dif. p/ líder</th><th class="n">Margem estimada</th><th class="n">Corte de custo p/ margem alvo</th></tr></thead><tbody id="rk_b"></tbody></table></div>
+    <p class="note">Margem estimada = margem líquida se o preço for esse, repartindo o desconto pelo plano da Niede. Fica negativa porque o custo é SINAPI; com compras e encargo reais ela melhora. Habilitação não entra na conta: o vencedor ainda precisa ser habilitado.</p>
+  </div>
+</section>
 <section id="itens">
   <h2>Desconto por item da planilha</h2>
   <p class="lead">Defina o desconto de cada item e veja o desconto global, o preço, a receita e a margem. O desconto global vale sobre a planilha inteira. A receita e o custo seguem o que será realmente medido, porque o contrato é por preço unitário.</p>
@@ -421,6 +437,7 @@ function rows(){
   $('it_b').innerHTML=h;
   document.querySelectorAll('.it_d').forEach(e=>e.oninput=()=>{const i=+e.dataset.i;d[i]=Math.max(0,Math.min(100,+e.value||0));const r=rowCells(i);$('it_pf'+i).textContent=r[0];$('it_rd'+i).textContent=r[1];$('it_al'+i).innerHTML=r[2];kpis()});
 }
+window.itensModel=function(price){const p=P();const k=bis(m=>calc(scaled(m,p),p).pr>price,0,20);const c=calc(scaled(k,p),p);const mt=+$('it_mt').value/100;return{mar:c.mar,rec:c.rec,cus:c.cus,need:c.cus-c.rec*(1-p.tax-mt),mt:mt,tax:p.tax}};
 function all(){rows();kpis()}
 $('it_p1').onclick=()=>{d=base.slice();all()};
 $('it_p0').onclick=()=>{d=base.map(()=>0);all()};
@@ -432,6 +449,38 @@ if(window.MPSOBRA!==undefined)$('it_mp').style.display='';
 ['it_s','it_t','it_r','it_e','it_c','it_mt'].forEach(id=>$(id).onchange=kpis);
 ['it_q','it_f','it_n'].forEach(id=>$(id).oninput=rows);
 all();
+})();
+</script>
+<script>
+(function(){
+const L=[['JACIL SERVIÇOS DE ENGENHARIA LTDA','288',13500000.00],['KONEX INCORPORACOES E SERVICOS LTDA','111',13667077.17],['PLATAFORMA ENGENHARIA LTDA','645',13999990.09],['AMARO E ARAUJO SERVICOS DE ENGENHARIA LTDA','791',14000000.00],['CAVALCANTI, ANDRADE E ALCANTARA CONSTRUTORA LTDA','166',14271257.64],['CONSTRUTORA E IMOBILIARIA FORTE LTDA','096',14916635.62],['RVV CONSTRUÇÕES E EMPREENDIMENTOS LTDA','441',15060000.00],['WSC EMPREENDIMENTOS E CONSTRUÇÕES LTDA.','115',15064105.28],['ALCANCE ENGENHARIA E CONSTRUÇÃO LTDA','540',15819000.00],['AF COMERCIO, LOCAÇÕES E SERVIÇOS LTDA – ME','872',15820000.00],['L&R SANTOS CONSTRUÇÕES LTDA','477',15855999.97],['PLINIO CAVALCANTI & CIA LTDA','886',15856952.00]];
+const REF=15856952.93;
+const $=id=>document.getElementById(id);
+const f=(v,n)=>v.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const R=v=>'R$ '+f(v,2);
+function render(){
+  const kp=+$('rk_k').value||0,st=+$('rk_s').value||0,mm=+$('rk_m').value/100;
+  const rows=L.map(x=>({n:x[0],p:x[1],v:x[0].startsWith('KONEX')?kp:x[2],k:x[0].startsWith('KONEX')})).sort((a,b)=>a.v-b.v);
+  const lead=rows[0].v,M=window.itensModel;
+  let h='';
+  rows.forEach((r,i)=>{const m=M?M(r.v):null;
+    h+='<tr'+(r.k?' style="background:#e8f0fb;font-weight:600"':'')+'><td>'+(i+1)+'º</td><td>'+r.n+'</td><td>'+r.p+'</td><td class="n">'+f(r.v,2)+'</td><td class="n">'+f((1-r.v/REF)*100,2)+'%</td><td class="n">'+(i==0?'—':'+'+f(r.v-lead,2))+'</td><td class="n" style="color:'+(m&&m.mar>=mm?'var(--ok)':'var(--bad)')+'">'+(m?f(m.mar*100,1)+'%':'—')+'</td><td class="n">'+(m?R(Math.max(0,m.need)):'—')+'</td></tr>'});
+  $('rk_b').innerHTML=h;
+  const pos=rows.findIndex(r=>r.k)+1,kr=rows[pos-1];
+  const alvo=lead-(kr.v===lead?0:st);const ml=M?M(kr.v===lead?kr.v:alvo):null;
+  let lo=0,hi=REF;if(M){for(let n=0;n<50;n++){const m=(lo+hi)/2;if(M(m).mar>=mm)hi=m;else lo=m}}
+  const piso=hi;
+  const t=(l,v,s,c)=>'<div class="card tile"><div class="l">'+l+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="s">'+s+'</div></div>';
+  $('rk_t').innerHTML=
+    t('Posição da Konex',pos+'º de '+rows.length,pos==1?'Líder do ranking':'A '+R(kr.v-lead)+' do líder',pos==1?'var(--ok)':'')+
+    t('Lance para assumir a liderança',pos==1?'—':R(alvo),pos==1?'Já lidera':'Desconto de '+f((1-alvo/REF)*100,2)+'%')+
+    t('Margem nesse lance',ml?f(ml.mar*100,1)+'%':'—','Cenário e custo da seção Desconto por item',ml&&ml.mar>=mm?'var(--ok)':'var(--bad)')+
+    t('Menor lance com margem ≥ '+f(mm*100,1)+'%',piso>=REF-1?'inviável':R(piso),piso>=REF-1?'Custo acima do preço de referência':'Piso a custo e economia atuais',piso<=lead?'var(--ok)':'var(--bad)');
+}
+['rk_k','rk_s','rk_m'].forEach(id=>$(id).oninput=render);
+['it_s','it_t','it_r','it_e','it_c','it_mt'].forEach(id=>{const e=$(id);if(e)e.addEventListener('change',render)});
+['it_p1','it_p0','it_pu','it_g','it_m','it_mp'].forEach(id=>{const e=$(id);if(e)e.addEventListener('click',()=>setTimeout(render,0))});
+render();
 })();
 </script>
 </body>
